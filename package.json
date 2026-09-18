@@ -2,25 +2,23 @@
   "name": "juice-monorepo",
   "version": "1.0.0",
   "private": true,
-  "packageManager": "npm@11.5.2",
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ],
+  "packageManager": "pnpm@10.32.1",
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev",
     "check-types": "turbo run check-types",
     "lint": "turbo run lint",
-    "db:generate": "npm run db:generate --workspace=@juice/db",
-    "db:push": "npm run db:push --workspace=@juice/db",
-    "db:seed": "npm run db:seed --workspace=@juice/db"
+    "db:generate": "pnpm --filter @juice/db db:generate",
+    "db:push": "pnpm --filter @juice/db db:push",
+    "db:seed": "pnpm --filter @juice/db db:seed"
   },
-  "overrides": {
-    "react": "18.2.0",
-    "react-dom": "18.2.0",
-    "@types/react": "18.2.79",
-    "@types/react-dom": "18.2.25"
+  "pnpm": {
+    "overrides": {
+      "react": "18.2.0",
+      "react-dom": "18.2.0",
+      "@types/react": "18.2.79",
+      "@types/react-dom": "18.2.25"
+    }
   },
   "devDependencies": {
     "turbo": "^2.0.14",

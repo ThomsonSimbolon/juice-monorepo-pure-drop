@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@juice/shared": "*",
+    "@juice/shared": "workspace:*",
     "zustand": "^4.5.5"
   },
   "devDependencies": {

@@ -58,7 +58,8 @@ juice-monorepo/
 │       ├── prisma/schema.prisma      # Prisma schema targeting MySQL
 │       └── prisma/seed.ts            # Seed script for initial catalog & cleanse plans
 │
-├── package.json                      # npm workspaces root configuration
+├── package.json                      # pnpm workspaces root configuration
+├── pnpm-workspace.yaml               # pnpm workspace definition
 ├── turbo.json                        # Turborepo task pipeline
 └── tsconfig.base.json                # Shared TypeScript compiler options
 ```
@@ -79,7 +80,7 @@ juice-monorepo/
 ## Prerequisites
 
 - **Node.js**: `v18.0.0` or higher (Tested on Node `v22.22.1`)
-- **npm**: `v9.0.0` or higher (Using npm workspaces)
+- **pnpm**: `v9.0.0` or higher (Using pnpm workspaces, tested on pnpm `v10.32.1`)
 - **MySQL Server**: `v8.0+` (Local MySQL or cloud provider such as PlanetScale, AWS RDS, or Railway)
 
 ---
@@ -87,9 +88,9 @@ juice-monorepo/
 ## Getting Started
 
 ### 1. Install Dependencies
-Run from the root directory using **npm**:
+Run from the root directory using **pnpm**:
 ```bash
-npm install
+pnpm install
 ```
 
 ### 2. Configure MySQL Database
@@ -100,7 +101,7 @@ cp .env.example .env
 
 Update your MySQL connection credentials:
 ```env
-DATABASE_URL="mysql://root:your_mysql_password@127.0.0.1:3306/juice_ordering_db"
+DATABASE_URL="mysql://root:@127.0.0.1:3306/juice_ordering_db"
 ```
 
 Create the database in MySQL (if not already created):
@@ -111,13 +112,13 @@ CREATE DATABASE IF NOT EXISTS juice_ordering_db CHARACTER SET utf8mb4 COLLATE ut
 ### 3. Generate Prisma Client & Push Schema to MySQL
 ```bash
 # Generate typed Prisma client
-npm run db:generate
+pnpm --filter @juice/db db:generate
 
 # Push schema directly to MySQL database
-npm run db:push
+pnpm --filter @juice/db db:push
 
 # Seed database with initial products, cleanse plans, and demo orders
-npm run db:seed
+pnpm --filter @juice/db db:seed
 ```
 
 *(Note: If MySQL is not running locally during development, both Web and Mobile apps automatically fall back to the `@juice/shared` catalog dataset so you can preview the UI seamlessly).*
@@ -128,7 +129,7 @@ npm run db:seed
 
 ### Start the Next.js 14 Web Application
 ```bash
-npm run dev --workspace=@juice/web
+pnpm --filter @juice/web dev
 ```
 - Customer Storefront: **http://localhost:3000**
 - Living Menu Catalog: **http://localhost:3000/menu**
@@ -139,7 +140,7 @@ npm run dev --workspace=@juice/web
 
 ### Start the React Native Expo Mobile App
 ```bash
-npm run start --workspace=@juice/mobile
+pnpm --filter @juice/mobile start
 ```
 Then press:
 - `a` to open Android Emulator
@@ -153,10 +154,10 @@ Then press:
 
 Run TypeScript compile check across all workspace packages:
 ```bash
-npm run check-types
+pnpm turbo run check-types
 ```
 
 Run linter:
 ```bash
-npm run lint
+pnpm turbo run lint
 ```

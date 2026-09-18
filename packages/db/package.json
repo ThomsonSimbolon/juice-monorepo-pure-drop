@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@prisma/client": "^5.18.0",
-    "@juice/shared": "*"
+    "@juice/shared": "workspace:*"
   },
   "devDependencies": {
     "prisma": "^5.18.0",

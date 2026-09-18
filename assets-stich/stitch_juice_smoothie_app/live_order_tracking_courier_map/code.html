@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><title>PureDrop Order Tracking</title><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;background-color:#faf8ff;}body{overscroll-behavior:none;font-family:'Plus Jakarta Sans',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-container-highest": "#dae2fd", "on-surface-variant": "#414939", "surface-bright": "#faf8ff", "surface": "#faf8ff", "secondary-fixed": "#d7e8cd", "inverse-surface": "#283044", "tertiary-fixed-dim": "#ffb95f", "on-secondary-fixed": "#121f0e", "surface-dim": "#d2d9f4", "secondary-container": "#d7e8cd", "outline": "#717a67", "on-primary-fixed": "#0a2100", "inverse-on-surface": "#eef0ff", "surface-container-lowest": "#ffffff", "primary-fixed-dim": "#8bdb57", "secondary": "#54634e", "primary-container": "#5eaa2b", "on-primary-container": "#163800", "inverse-primary": "#8bdb57", "on-tertiary": "#ffffff", "outline-variant": "#c0cab4", "tertiary-container": "#d48700", "on-secondary-fixed-variant": "#3c4b37", "surface-container-low": "#f2f3ff", "primary": "#306c00", "on-tertiary-fixed": "#2a1700", "on-secondary-container": "#596953", "surface-variant": "#dae2fd", "secondary-fixed-dim": "#bbcbb2", "surface-tint": "#306c00", "on-tertiary-container": "#462a00", "on-secondary": "#ffffff", "error-container": "#ffdad6", "surface-container": "#eaedff", "on-primary-fixed-variant": "#225100", "tertiary": "#855300", "on-error-container": "#93000a", "on-error": "#ffffff", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "tertiary-fixed": "#ffddb8", "on-background": "#131b2e", "on-primary": "#ffffff", "primary-fixed": "#a6f870", "on-tertiary-fixed-variant": "#653e00", "on-surface": "#131b2e", "background": "#faf8ff" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "space-xl": "2rem", "margin": "1.25rem", "gutter": "1rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-lg": "1.5rem", "space-md": "1rem" }, fontFamily: { "label-sm": ["Plus Jakarta Sans"], "headline-lg-mobile": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "title-md": ["Plus Jakarta Sans"], "display-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"] }, fontSize: { "label-sm": ["10px", { "lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700" }], "headline-lg-mobile": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "22px", "fontWeight": "600" }], "display-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.03em", "fontWeight": "800" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface flex flex-col antialiased selection:bg-secondary-container"><header class="fixed top-0 inset-x-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_4px_20px_rgba(94,170,43,0.06)] pt-safe"><div class="px-margin h-11 flex items-center justify-between text-on-surface"><span class="font-label-md text-label-md font-bold tracking-tight">9:41</span><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-[15px]">signal_cellular_4_bar</span><span class="material-symbols-outlined text-[15px]">wifi</span><span class="material-symbols-outlined text-[17px]">battery_full</span></div></div><div class="h-16 px-margin flex items-center justify-between gap-space-sm"><button aria-label="Go Back" class="w-11 h-11 -ml-2 flex items-center justify-center rounded-full hover:bg-secondary-container/50 active:bg-secondary-container transition-colors text-on-surface" onclick="history.back()"><span class="material-symbols-outlined text-[24px]">arrow_back</span></button><div class="flex flex-col items-center justify-center min-w-0 flex-1"><div class="flex items-center gap-1.5"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span></span><span class="font-headline-sm text-headline-sm font-bold text-on-surface truncate">Order #PD-8429</span></div><span class="font-label-sm text-label-sm font-bold uppercase tracking-wider text-primary">Freshly Pressing</span></div><button aria-label="Live Support or Order Help" class="w-11 h-11 -mr-2 flex items-center justify-center rounded-full hover:bg-secondary-container/50 active:bg-secondary-container transition-colors text-on-surface-variant"><span class="material-symbols-outlined text-[22px]">support_agent</span></button></div></header><main class="flex flex-col relative w-full pt-16 pb-safe min-h-screen bg-surface"><div class="flex flex-col w-full">
+<!-- Interactive Live Tracker & ETA Header Banner -->
+<section class="px-margin pt-space-sm pb-space-xs">
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(94,170,43,0.12)] relative overflow-hidden">
+<!-- Ambient Glow Behind ETA -->
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-primary-fixed/30 rounded-full blur-2xl pointer-events-none"></div>
+<div class="flex items-center justify-between gap-space-xs mb-space-xs">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container text-primary font-label-sm text-label-sm uppercase tracking-wider">
+<span class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          Cold-Chain Safe
+        </span>
+<span class="font-label-md text-label-md text-secondary font-semibold">Order #PD-8492</span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<div>
+<span class="font-label-sm text-label-sm uppercase text-secondary tracking-wide block">Estimated Arrival</span>
+<h1 class="font-headline-lg-mobile text-headline-lg-mobile font-bold text-on-surface flex items-center gap-1.5">
+            12–18 <span class="font-title-md text-title-md font-semibold text-secondary">min</span>
+</h1>
+</div>
+<div class="text-right">
+<span class="font-title-md text-title-md font-bold text-primary block">9:42 AM</span>
+<span class="font-label-sm text-label-sm text-secondary">On Schedule</span>
+</div>
+</div>
+<!-- Cold-Chain Temperature Sensor Bar -->
+<div class="mt-space-sm pt-space-xs border-t border-secondary-container/40 flex items-center justify-between text-secondary">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">ac_unit</span>
+<span class="font-label-sm text-label-sm font-semibold">Tote Ambient: <strong class="text-on-surface">38.2°F</strong></span>
+</div>
+<div class="flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">100% Raw Sealed</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Live Stylized Map Section -->
+<section class="px-margin py-space-xs">
+<div class="relative w-full h-72 rounded-lg overflow-hidden bg-surface-container shadow-[0_8px_24px_-4px_rgba(94,170,43,0.14)]">
+<!-- Simulated Vector Map Background -->
+<svg class="absolute inset-0 w-full h-full" preserveaspectratio="none" viewbox="0 0 360 288" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient id="mapBg" x1="0" x2="1" y1="0" y2="1">
+<stop offset="0%" stop-color="#F2F5ED"></stop>
+<stop offset="100%" stop-color="#E8EFE2"></stop>
+</lineargradient>
+<filter height="140%" id="glow" width="140%" x="-20%" y="-20%">
+<fedropshadow dx="0" dy="2" flood-color="#5eaa2b" flood-opacity="0.35" stddeviation="3"></fedropshadow>
+</filter>
+</defs>
+<!-- Canvas Background -->
+<rect fill="url(#mapBg)" height="288" width="360"></rect>
+<!-- Soft Botanical Park Zones -->
+<path d="M 0,20 Q 60,30 80,100 T 20,190 Z" fill="#DCEBD0" opacity="0.8"></path>
+<path d="M 280,140 Q 340,110 360,170 L 360,260 Q 300,280 250,230 Z" fill="#D7E8CD" opacity="0.75"></path>
+<!-- Road Network -->
+<path d="M -10,90 L 370,110" stroke="#FFFFFF" stroke-linecap="round" stroke-width="12"></path>
+<path d="M 90,-10 L 110,298" stroke="#FFFFFF" stroke-linecap="round" stroke-width="10"></path>
+<path d="M 220,-10 L 210,298" stroke="#FFFFFF" stroke-linecap="round" stroke-width="14"></path>
+<path d="M -10,210 L 370,195" stroke="#FFFFFF" stroke-linecap="round" stroke-width="11"></path>
+<path d="M 110,95 Q 160,130 215,100" fill="none" stroke="#FFFFFF" stroke-width="9"></path>
+<!-- Street Centerlines (Subtle contrast) -->
+<path d="M -10,90 L 370,110" stroke="#EDF3E8" stroke-dasharray="6,6" stroke-width="4"></path>
+<path d="M 220,-10 L 210,298" stroke="#EDF3E8" stroke-dasharray="8,6" stroke-width="4"></path>
+<!-- Delivery Route Glow Track -->
+<path d="M 50,55 L 105,97 L 108,170 L 214,166 L 212,230 L 290,234" fill="none" stroke="#D7E8CD" stroke-linecap="round" stroke-linejoin="round" stroke-width="7"></path>
+<path d="M 50,55 L 105,97 L 108,170 L 214,166 L 212,230 L 290,234" fill="none" filter="url(#glow)" id="delivery-route" stroke="#5eaa2b" stroke-dasharray="6,4" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"></path>
+<!-- Kitchen Marker (Origin) -->
+<g transform="translate(50, 55)">
+<circle fill="#306c00" r="14"></circle>
+<circle fill="#FFFFFF" r="6"></circle>
+</g>
+<!-- Destination Marker (Home) -->
+<g transform="translate(290, 234)">
+<circle class="animate-ping" fill="#5eaa2b" opacity="0.25" r="18"></circle>
+<circle fill="#5eaa2b" r="12"></circle>
+<circle fill="#FFFFFF" r="5"></circle>
+</g>
+<!-- Moving Courier Node (Positioned on the path) -->
+<g transform="translate(185, 167)">
+<circle class="animate-ping" fill="#306c00" opacity="0.2" r="16"></circle>
+<circle fill="#306c00" r="13"></circle>
+<circle fill="#a6f870" r="10"></circle>
+</g>
+</svg>
+<!-- Origin Floating Leaf Tag -->
+<div class="absolute top-4 left-3 px-2 py-1 bg-surface-container-lowest/90 backdrop-blur-md rounded-full shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">eco</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">PureDrop Downtown Hub</span>
+</div>
+<!-- Destination Floating Tag -->
+<div class="absolute bottom-4 right-3 px-2 py-1 bg-surface-container-lowest/90 backdrop-blur-md rounded-full shadow-sm flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-primary" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">742 Evergreen Terr.</span>
+</div>
+<!-- Courier Custom Float Icon (On Bike) -->
+<div class="absolute top-[148px] left-[167px] pointer-events-none -translate-x-1/2 -translate-y-1/2 flex flex-col items-center">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg transform -rotate-6 scale-105">
+<span class="material-symbols-outlined text-[18px]">pedal_bike</span>
+</div>
+<div class="bg-surface-container-lowest px-1.5 py-0.5 rounded-full shadow-md mt-1 flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">Mateo • 0.8 mi</span>
+</div>
+</div>
+<!-- Floating Map Action Pills -->
+<div class="absolute bottom-3 left-3 flex items-center gap-1.5">
+<button aria-label="Recenter Map" class="h-8 px-2.5 rounded-full bg-surface-container-lowest/95 text-on-surface shadow-sm font-label-sm text-label-sm font-bold flex items-center gap-1 hover:bg-secondary-container active:scale-95 transition-transform" id="recenter-btn">
+<span class="material-symbols-outlined text-[16px] text-primary">my_location</span>
+          Recenter
+        </button>
+<div class="h-8 px-2.5 rounded-full bg-surface-container-lowest/95 text-primary shadow-sm font-label-sm text-label-sm font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">sensors</span>
+          Active GPS
+        </div>
+</div>
+</div>
+</section>
+<!-- Courier Quick Contact Card -->
+<section class="px-margin pt-space-xs pb-space-xs">
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(94,170,43,0.1)] flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-12 h-12 flex-shrink-0">
+<img class="w-12 h-12 rounded-full object-cover shadow-sm" data-alt="A warm, smiling male courier wearing a clean sage green PureDrop polo and an insulated cold-delivery backpack outdoors on a sunny day. High quality documentary portrait style, organic aesthetic with crisp lighting and natural botanical tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDiyGzidXn2KrBRdcFBdEDugUiRiTVx561eJZCtKOAOTIQc4oTyyLOzDtYLIiHNqPimOJWXVlo90OK2DCLA-TZLuWmww-w3HenMP_GZrfgJUQiEnAdBuj6bN0rpIWuMKARWXgIV3FAUM7HnbHnsTgd00t7oixoeXkKBfSa5WvgnMSXUtRvTPrjnuxqMn3FZrTdWsH6v-2cBo4-dXziIJ2bJ-Aun5mEvVMnDdZPJp4wsu8eVf-qrKYbY"/>
+<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[10px] font-bold shadow-sm">
+            ⚡
+          </span>
+</div>
+<div class="min-w-0">
+<div class="flex items-center gap-1.5">
+<h2 class="font-title-md text-title-md font-bold text-on-surface truncate">Mateo Ramirez</h2>
+<div class="flex items-center gap-0.5 text-tertiary">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">star</span>
+<span class="font-label-sm text-label-sm font-bold">4.9</span>
+</div>
+</div>
+<p class="font-label-sm text-label-sm text-secondary truncate flex items-center gap-1">
+<span>Eco E-Bike</span> • <span>840+ fresh runs</span>
+</p>
+</div>
+</div>
+<!-- Courier Call & Chat Actions -->
+<div class="flex items-center gap-2 flex-shrink-0">
+<button aria-label="Send direct message to Mateo" class="w-10 h-10 rounded-full bg-secondary-container text-primary flex items-center justify-center hover:bg-primary-fixed active:scale-95 transition">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">chat_bubble</span>
+</button>
+<button aria-label="Call delivery courier" class="w-10 h-10 rounded-full bg-primary-container text-on-primary shadow-sm flex items-center justify-center hover:bg-primary active:scale-95 transition">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">call</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Live Progress Timeline Stepper -->
+<section class="px-margin py-space-xs">
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(94,170,43,0.1)]">
+<h3 class="font-title-md text-title-md font-bold text-on-surface mb-space-md flex items-center justify-between">
+<span>Order Milestones</span>
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider bg-secondary-container px-2 py-0.5 rounded-full">Step 3 of 4</span>
+</h3>
+<div class="space-y-space-md relative">
+<!-- Connecting Vertical Guide Line -->
+<div class="absolute left-[15px] top-3 bottom-3 w-0.5 bg-secondary-container"></div>
+<!-- Step 1: Completed -->
+<div class="relative flex items-start gap-space-sm group">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0 z-10 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<div class="flex-1 pt-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Order Received &amp; Farm Sourced</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">9:15 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Organic seasonal produce reserved from local growers.</p>
+</div>
+</div>
+<!-- Step 2: Completed -->
+<div class="relative flex items-start gap-space-sm group">
+<div class="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center flex-shrink-0 z-10 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">check</span>
+</div>
+<div class="flex-1 pt-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Cold-Pressed &amp; Bottled</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">9:22 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Hydraulically pressed at raw 38°F to lock live enzymes.</p>
+</div>
+</div>
+<!-- Step 3: Active / In Transit -->
+<div class="relative flex items-start gap-space-sm group">
+<div class="w-8 h-8 rounded-full bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0 z-10 shadow-md ring-4 ring-secondary-container">
+<span class="material-symbols-outlined text-[18px] animate-spin">cyclone</span>
+</div>
+<div class="flex-1 pt-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-primary">Out for Eco Delivery</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Now (9:30 AM)</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Mateo is riding towards your location via botanical cargo bike.</p>
+</div>
+</div>
+<!-- Step 4: Pending Arrival -->
+<div class="relative flex items-start gap-space-sm group opacity-60">
+<div class="w-8 h-8 rounded-full bg-surface-container text-secondary flex items-center justify-center flex-shrink-0 z-10">
+<span class="material-symbols-outlined text-[18px]">door_front</span>
+</div>
+<div class="flex-1 pt-1 min-w-0">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg font-bold text-on-surface">Doorstep Arrival</span>
+<span class="font-label-sm text-label-sm text-secondary">Est. 9:42 AM</span>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-0.5">Contactless chilled hand-off at your front door.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Delivery Instructions Note -->
+<section class="px-margin py-space-xs">
+<div class="bg-secondary-container/40 rounded-lg p-space-md flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">nest_doorbell_visitor</span>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<h4 class="font-label-lg text-label-lg font-bold text-on-surface">Drop-off Instructions</h4>
+<button class="font-label-sm text-label-sm text-primary font-bold hover:underline">Edit</button>
+</div>
+<p class="font-body-sm text-body-sm text-secondary mt-1">
+          “Please ring the chime and place thermal tote under covered porch in the shade. Thank you!”
+        </p>
+</div>
+</div>
+</section>
+<!-- Collapsible Order Contents & Nutrition Passport -->
+<section class="px-margin pt-space-xs pb-space-lg">
+<div class="bg-surface-container-lowest rounded-lg p-space-md shadow-[0_8px_24px_-4px_rgba(94,170,43,0.1)]">
+<div class="flex items-center justify-between cursor-pointer" id="toggle-order-btn">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">shopping_bag</span>
+<h4 class="font-title-md text-title-md font-bold text-on-surface">Order Summary (3 items)</h4>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="font-title-md text-title-md font-bold text-primary">$22.65</span>
+<span class="material-symbols-outlined text-secondary text-[20px] transition-transform duration-200" id="chevron-icon">expand_more</span>
+</div>
+</div>
+<!-- Items List -->
+<div class="mt-space-md space-y-space-sm pt-space-xs border-t border-secondary-container/40" id="order-items-list">
+<!-- Item 1 -->
+<div class="flex items-center justify-between gap-space-sm py-1">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A tall glass bottle of vibrant pure green cold-pressed juice with cucumber, kale, green apple, and mint on a clean white surface with fresh dew drops and natural organic lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDbq-Pk16Uq04DEKUa-W57P8PuFRiJ-wKEGZRYvCp91aRPjvVVXV2e-1CtR-r6qtCSbBXKJnkAtniw_9kA6oJz-EgiPYc8BkIY-GszOn3snvDtBrcmAAQzn3nsGJTWuLwvI1hHJjSS77vOUjMRiVpKfFJKnnpAOQNH7YLkNqAiMTO8hhlGOHyE4YYE_t2RFtJMEfGwbTuGwtSG5hC481-m_Z6SjF1GcS-ogpVQh5-6UoI3mHnAX45A-"/>
+</div>
+<div class="min-w-0">
+<h5 class="font-label-lg text-label-lg font-bold text-on-surface truncate">Green Vitality Juice</h5>
+<p class="font-body-sm text-body-sm text-secondary">2x 16 fl oz • Pure Kale, Green Apple, Ginger</p>
+</div>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface flex-shrink-0">$14.00</span>
+</div>
+<!-- Item 2 -->
+<div class="flex items-center justify-between gap-space-sm py-1">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center overflow-hidden flex-shrink-0">
+<img class="w-full h-full object-cover" data-alt="A glass jar filled with rich berry purple acai and blueberry smoothie topped with wild berries, set against an organic modern daylight scene." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAgOVL9WWmugSrCrHt9zeInqqZYzGyjdJJ-8axeuw7u1A1LXUwmbwHJjowmX_RmnKJx6lBMZNq1nrjl526RTJ1AnWB2XcAYWSidkZunIKTVP7rXi1b2xSl8uuYKYogKybcsp8d5ITw4F-3Qwv8WESelP28S4v_ZwdKW74FbwFL0LW2T5GzbMRNTYoqq0aZDxJWHK98nTy7EoJvfdUpr38cZV8Bcju0G_ip_RzQnA1ICStH_MFsAz9-"/>
+</div>
+<div class="min-w-0">
+<h5 class="font-label-lg text-label-lg font-bold text-on-surface truncate">Berry Bliss Smoothie</h5>
+<p class="font-body-sm text-body-sm text-secondary">1x 16 fl oz • Wild Acai, Blueberry, Oat Milk</p>
+</div>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface flex-shrink-0">$5.75</span>
+</div>
+<!-- Item 3 -->
+<div class="flex items-center justify-between gap-space-sm py-1">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-secondary-container/60 flex items-center justify-center overflow-hidden flex-shrink-0">
+<span class="material-symbols-outlined text-tertiary-container text-[24px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+</div>
+<div class="min-w-0">
+<h5 class="font-label-lg text-label-lg font-bold text-on-surface truncate">Ginger Turmeric Shot</h5>
+<p class="font-body-sm text-body-sm text-secondary">1x 2 fl oz • Cayenne Boost</p>
+</div>
+</div>
+<span class="font-label-lg text-label-lg font-bold text-on-surface flex-shrink-0">$2.90</span>
+</div>
+<!-- Nutrition & Bottle Return Pledge -->
+<div class="mt-space-sm p-space-sm rounded-DEFAULT bg-secondary-container/30 flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-secondary">
+<span class="material-symbols-outlined text-[16px] text-primary">recycling</span>
+<span class="font-label-sm text-label-sm">3 Glass Bottles for Circular Return</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-primary">+$1.50 Credit Next Drop</span>
+</div>
+<button class="w-full mt-space-sm py-2.5 rounded-full bg-surface-container text-primary font-label-md text-label-md font-bold flex items-center justify-center gap-1.5 hover:bg-secondary-container active:scale-[0.99] transition">
+<span class="material-symbols-outlined text-[18px]">receipt_long</span>
+          View Nutritional Passport &amp; Tax Receipt
+        </button>
+</div>
+</div>
+</section>
+<!-- Sticky Bottom Support / Safety Pill Strip -->
+<div class="sticky bottom-4 inset-x-0 px-margin z-20 pointer-events-none">
+<div class="pointer-events-auto bg-surface-container-lowest/90 backdrop-blur-xl rounded-full p-2 shadow-[0_12px_36px_-6px_rgba(15,23,42,0.12),0_4px_16px_0_rgba(94,170,43,0.12)] flex items-center justify-between">
+<div class="flex items-center gap-2 pl-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">100% Freshness Guarantee</span>
+</div>
+<button class="h-9 px-4 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm font-bold shadow-sm hover:bg-primary active:scale-95 transition flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">help</span>
+        Need Help?
+      </button>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Interactive accordion toggle for order preview
+    const toggleBtn = document.getElementById('toggle-order-btn');
+    const itemsList = document.getElementById('order-items-list');
+    const chevronIcon = document.getElementById('chevron-icon');
+    const recenterBtn = document.getElementById('recenter-btn');
+
+    if (toggleBtn && itemsList && chevronIcon) {
+      toggleBtn.addEventListener('click', function() {
+        const isHidden = itemsList.classList.contains('hidden');
+        if (isHidden) {
+          itemsList.classList.remove('hidden');
+          chevronIcon.style.transform = 'rotate(0deg)';
+        } else {
+          itemsList.classList.add('hidden');
+          chevronIcon.style.transform = 'rotate(-90deg)';
+        }
+      });
+    }
+
+    if (recenterBtn) {
+      recenterBtn.addEventListener('click', function() {
+        recenterBtn.classList.add('bg-secondary-container');
+        setTimeout(() => {
+          recenterBtn.classList.remove('bg-secondary-container');
+        }, 400);
+      });
+    }
+  })();
+</script></main></body></html>

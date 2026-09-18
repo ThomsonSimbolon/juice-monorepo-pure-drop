@@ -1,0 +1,173 @@
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum OrderStatus {
+  pending
+  blending
+  out_for_delivery
+  delivered
+  cancelled
+}
+
+enum Role {
+  customer
+  admin
+  operator
+}
+
+enum DeliveryType {
+  asap
+  scheduled
+}
+
+enum SubscriptionPlanType {
+  weekly
+  monthly
+}
+
+enum SubscriptionStatus {
+  active
+  paused
+  cancelled
+}
+
+model User {
+  id              String         @id @default(uuid()) @db.VarChar(36)
+  email           String         @unique @db.VarChar(255)
+  passwordHash    String?        @map("password_hash") @db.VarChar(255)
+  fullName        String         @map("full_name") @db.VarChar(150)
+  phone           String?        @db.VarChar(50)
+  avatarUrl       String?        @map("avatar_url") @db.VarChar(500)
+  rewardPoints    Int            @default(0) @map("reward_points") @db.UnsignedInt
+  defaultAddress  String?        @map("default_address") @db.Text
+  role            Role           @default(customer)
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  orders          Order[]
+  subscriptions   Subscription[]
+
+  @@map("users")
+}
+
+model Category {
+  id        String    @id @db.VarChar(50)
+  name      String    @db.VarChar(100)
+  slug      String    @unique @db.VarChar(100)
+  icon      String    @db.VarChar(50)
+  sortOrder Int       @default(0) @map("sort_order")
+  isActive  Boolean   @default(true) @map("is_active")
+
+  products  Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id          String         @id @default(uuid()) @db.VarChar(36)
+  categoryId  String?        @map("category_id") @db.VarChar(50)
+  name        String         @db.VarChar(150)
+  tagline     String?        @db.VarChar(255)
+  description String?        @db.Text
+  imageUrl    String         @map("image_url") @db.VarChar(500)
+  rating      Decimal        @default(5.0) @db.Decimal(2, 1)
+  calories    String?        @db.VarChar(50)
+  tags        Json?
+  isActive    Boolean        @default(true) @map("is_active")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sizes       ProductSize[]
+  orderItems  OrderItem[]
+
+  @@map("products")
+}
+
+model ProductSize {
+  id        String   @id @default(uuid()) @db.VarChar(36)
+  productId String   @map("product_id") @db.VarChar(36)
+  sizeName  String   @map("size_name") @db.VarChar(50)
+  price     Decimal  @db.Decimal(10, 2)
+  isDefault Boolean  @default(false) @map("is_default")
+
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, sizeName])
+  @@map("product_sizes")
+}
+
+model CleansePlan {
+  id           String   @id @default(uuid()) @db.VarChar(36)
+  title        String   @db.VarChar(150)
+  durationDays Int      @map("duration_days") @db.UnsignedInt
+  bottleCount  Int      @map("bottle_count") @db.UnsignedInt
+  price        Decimal  @db.Decimal(10, 2)
+  tagline      String?  @db.VarChar(255)
+  isPopular    Boolean  @default(false) @map("is_popular")
+  imageUrl     String?  @map("image_url") @db.VarChar(500)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("cleanse_plans")
+}
+
+model Order {
+  id                    String        @id @default(uuid()) @db.VarChar(36)
+  userId                String        @map("user_id") @db.VarChar(36)
+  orderNumber           String        @unique @map("order_number") @db.VarChar(50)
+  subtotal              Decimal       @db.Decimal(10, 2)
+  deliveryFee           Decimal       @default(2.50) @map("delivery_fee") @db.Decimal(10, 2)
+  discount              Decimal       @default(0.00) @db.Decimal(10, 2)
+  totalAmount           Decimal       @map("total_amount") @db.Decimal(10, 2)
+  deliveryAddress       String        @map("delivery_address") @db.Text
+  deliveryType          DeliveryType  @default(asap) @map("delivery_type")
+  paymentMethod         String        @map("payment_method") @db.VarChar(50)
+  paymentStatus         String        @default("pending") @map("payment_status") @db.VarChar(50)
+  status                OrderStatus   @default(pending)
+  estimatedDeliveryTime String?       @default("20-30 min") @map("estimated_delivery_time") @db.VarChar(50)
+  createdAt             DateTime      @default(now()) @map("created_at")
+  updatedAt             DateTime      @updatedAt @map("updated_at")
+
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items                 OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  orderId    String   @map("order_id") @db.VarChar(36)
+  productId  String?  @map("product_id") @db.VarChar(36)
+  sizeName   String   @map("size_name") @db.VarChar(50)
+  quantity   Int      @default(1) @db.UnsignedInt
+  unitPrice  Decimal  @map("unit_price") @db.Decimal(10, 2)
+  totalPrice Decimal  @map("total_price") @db.Decimal(10, 2)
+
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product    Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@map("order_items")
+}
+
+model Subscription {
+  id                 String               @id @default(uuid()) @db.VarChar(36)
+  userId             String               @map("user_id") @db.VarChar(36)
+  planType           SubscriptionPlanType @default(weekly) @map("plan_type")
+  priceRate          Decimal              @map("price_rate") @db.Decimal(10, 2)
+  discountPercentage Int                  @default(10) @map("discount_percentage") @db.UnsignedInt
+  status             SubscriptionStatus   @default(active)
+  renewalDay         String               @default("Monday") @map("renewal_day") @db.VarChar(20)
+  createdAt          DateTime             @default(now()) @map("created_at")
+  updatedAt          DateTime             @updatedAt @map("updated_at")
+
+  user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}

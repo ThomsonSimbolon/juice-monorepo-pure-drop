@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "PureDrop Juice",
+    "slug": "puredrop-juice",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "scheme": "puredrop",
+    "splash": {
+      "backgroundColor": "#5EAA2B"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#5EAA2B"
+      }
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

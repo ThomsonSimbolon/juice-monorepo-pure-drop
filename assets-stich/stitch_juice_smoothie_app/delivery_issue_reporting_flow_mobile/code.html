@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Report Delivery Issue - PureDrop</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#306c00",
+          "primary-container": "#5eaa2b",
+          "on-primary": "#ffffff",
+          "surface": "#faf8ff",
+          "background": "#faf8ff",
+          "surface-container": "#eaedff",
+          "surface-container-low": "#f2f3ff",
+          "surface-container-lowest": "#ffffff",
+          "on-surface": "#131b2e",
+          "on-surface-variant": "#414939",
+          "outline": "#717a67",
+          "outline-variant": "#c0cab4",
+          "error": "#ba1a1a",
+          "error-container": "#ffdad6",
+          "brand": {
+            50: "#f0fdf4",
+            100: "#dcfce7",
+            200: "#bbf7d0",
+            500: "#5eaa2b",
+            600: "#306c00",
+            700: "#225100",
+          }
+        },
+        fontFamily: {
+          sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body {
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+</style>
+</head>
+<body class="bg-surface text-slate-900 min-h-screen antialiased flex flex-col justify-between selection:bg-primary-container selection:text-white pb-32">
+<!-- Native iOS Status Bar -->
+<header class="sticky top-0 z-40 bg-surface/90 backdrop-blur-md">
+<div class="pt-3 px-6 pb-2 flex justify-between items-center text-xs font-semibold text-slate-800 select-none">
+<span>9:41</span>
+<div class="flex items-center space-x-2">
+<span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]">wifi</span>
+<div class="w-5 h-2.5 border border-slate-700 rounded-sm p-0.5 flex items-center">
+<div class="h-full w-3 bg-slate-800 rounded-2xs"></div>
+</div>
+</div>
+</div>
+<!-- Screen Navigation Header -->
+<div class="px-4 py-2.5 flex items-center justify-between border-b border-slate-100">
+<button aria-label="Go back" class="w-10 h-10 rounded-full bg-slate-100/90 flex items-center justify-center text-slate-700 active:scale-95 transition">
+<span class="material-symbols-outlined text-xl">arrow_back</span>
+</button>
+<div class="text-center">
+<h1 class="font-bold text-slate-900 text-base leading-tight">Report an Issue</h1>
+<p class="text-[11px] font-medium text-slate-500">Order #PD-8429 • Delivered 9:41 AM</p>
+</div>
+<button aria-label="Get live help" class="w-10 h-10 rounded-full bg-brand-50 border border-brand-100 flex items-center justify-center text-primary active:scale-95 transition">
+<span class="material-symbols-outlined text-xl">help_outline</span>
+</button>
+</div>
+</header>
+<!-- Main Scrollable Content -->
+<main class="px-4 pt-3 space-y-5 max-w-lg mx-auto w-full">
+<!-- Guarantee Banner -->
+<section class="p-3.5 bg-gradient-to-r from-emerald-50 via-[#f0fdf4] to-white rounded-2xl border border-emerald-100 shadow-sm flex items-start gap-3">
+<div class="w-9 h-9 rounded-xl bg-primary-container flex-shrink-0 flex items-center justify-center text-white shadow-sm mt-0.5">
+<span class="material-symbols-outlined text-lg">verified_user</span>
+</div>
+<div class="flex-1 min-w-0">
+<div class="flex items-center justify-between gap-1 mb-0.5">
+<h2 class="text-xs font-bold text-slate-900 truncate">PureDrop 100% Freshness Guarantee</h2>
+<span class="px-2 py-0.5 text-[9px] font-extrabold bg-primary text-white rounded-full uppercase tracking-wider flex-shrink-0">Zero Hassle</span>
+</div>
+<p class="text-[11px] text-slate-600 leading-relaxed">
+          Cold-pressed elixirs are raw &amp; unpasteurized. If anything arrived damaged, unchilled, or missing, we'll make it right instantly.
+        </p>
+</div>
+</section>
+<!-- Step 1: Issue Category Selection -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="w-5 h-5 rounded-full bg-primary-container text-white text-[11px] font-bold flex items-center justify-center">1</span>
+<h3 class="text-sm font-bold text-slate-900">What went wrong?</h3>
+</div>
+<span class="text-[11px] text-primary font-semibold">Select primary issue</span>
+</div>
+<div class="grid grid-cols-2 gap-2.5">
+<!-- Option 1: Damaged (Active) -->
+<label class="relative flex flex-col p-3 rounded-2xl bg-white border-2 border-primary-container shadow-sm cursor-pointer transition">
+<input checked="" class="sr-only" name="issue_type" type="radio" value="damaged"/>
+<div class="flex justify-between items-start mb-2">
+<div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-base">
+              💥
+            </div>
+<div class="w-5 h-5 rounded-full bg-primary-container flex items-center justify-center text-white shadow-xs">
+<span class="material-symbols-outlined text-xs font-bold">check</span>
+</div>
+</div>
+<span class="text-xs font-bold text-slate-900 leading-tight">Damaged or Leaking</span>
+<span class="text-[10px] text-slate-500 mt-1">Broken seal or leaked juice</span>
+</label>
+<!-- Option 2: Missing -->
+<label class="relative flex flex-col p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:border-emerald-300 cursor-pointer transition">
+<input class="sr-only" name="issue_type" type="radio" value="missing"/>
+<div class="flex justify-between items-start mb-2">
+<div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-base">
+              🔍
+            </div>
+<div class="w-5 h-5 rounded-full border border-slate-300"></div>
+</div>
+<span class="text-xs font-bold text-slate-900 leading-tight">Missing Items</span>
+<span class="text-[10px] text-slate-500 mt-1">Item not in delivery tote</span>
+</label>
+<!-- Option 3: Warm / Unchilled -->
+<label class="relative flex flex-col p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:border-emerald-300 cursor-pointer transition">
+<input class="sr-only" name="issue_type" type="radio" value="temperature"/>
+<div class="flex justify-between items-start mb-2">
+<div class="w-8 h-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center text-base">
+              🌡️
+            </div>
+<div class="w-5 h-5 rounded-full border border-slate-300"></div>
+</div>
+<span class="text-xs font-bold text-slate-900 leading-tight">Warm / Unchilled</span>
+<span class="text-[10px] text-slate-500 mt-1">Arrived above 42°F threshold</span>
+</label>
+<!-- Option 4: Wrong Drop Location -->
+<label class="relative flex flex-col p-3 rounded-2xl bg-white border border-slate-200/80 shadow-sm hover:border-emerald-300 cursor-pointer transition">
+<input class="sr-only" name="issue_type" type="radio" value="wrong_location"/>
+<div class="flex justify-between items-start mb-2">
+<div class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-base">
+              📍
+            </div>
+<div class="w-5 h-5 rounded-full border border-slate-300"></div>
+</div>
+<span class="text-xs font-bold text-slate-900 leading-tight">Wrong Drop Location</span>
+<span class="text-[10px] text-slate-500 mt-1">Not at requested spot</span>
+</label>
+</div>
+</section>
+<!-- Step 2: Select Affected Items -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="w-5 h-5 rounded-full bg-primary-container text-white text-[11px] font-bold flex items-center justify-center">2</span>
+<h3 class="text-sm font-bold text-slate-900">Select affected items</h3>
+</div>
+<span class="text-[11px] font-semibold text-primary">1 item selected</span>
+</div>
+<div class="space-y-2">
+<!-- Item 1: Green Vitality (Selected) -->
+<div class="p-3 bg-white rounded-2xl border-2 border-primary-container shadow-sm flex items-center justify-between gap-3">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<span class="text-xl">🍏</span>
+<span class="absolute bottom-0 inset-x-0 bg-slate-900/70 text-[8px] text-white text-center font-bold py-0.5">16 oz</span>
+</div>
+<div class="min-w-0">
+<h4 class="text-xs font-bold text-slate-900 truncate">Green Vitality Juice</h4>
+<p class="text-[11px] text-slate-500 truncate">Pure Kale, Green Apple, Ginger</p>
+<span class="inline-block mt-1 px-2 py-0.5 bg-rose-50 text-rose-700 font-bold text-[9px] rounded-full">
+                Seal Compromised / Leaked
+              </span>
+</div>
+</div>
+<div class="flex flex-col items-end space-y-1 flex-shrink-0">
+<div class="w-5 h-5 rounded-md bg-primary-container flex items-center justify-center text-white">
+<span class="material-symbols-outlined text-sm font-bold">check</span>
+</div>
+<span class="text-[10px] font-bold text-slate-700 whitespace-nowrap">1 of 2 bottles</span>
+</div>
+</div>
+<!-- Item 2: Berry Bliss (Intact) -->
+<div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between opacity-80 hover:opacity-100 transition">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-12 h-12 rounded-xl bg-purple-50 border border-purple-100 flex-shrink-0 relative overflow-hidden flex items-center justify-center">
+<span class="text-xl">🫐</span>
+<span class="absolute bottom-0 inset-x-0 bg-slate-900/70 text-[8px] text-white text-center font-bold py-0.5">16 oz</span>
+</div>
+<div class="min-w-0">
+<h4 class="text-xs font-bold text-slate-900 truncate">Berry Bliss Smoothie</h4>
+<p class="text-[11px] text-slate-500 truncate">Wild Acai, Blueberry, Oat Milk</p>
+<span class="text-[10px] text-slate-400 font-medium">$5.75 • Arrived Intact</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-md border-2 border-slate-300"></div>
+</div>
+<!-- Item 3: Ginger Turmeric Shot (Intact) -->
+<div class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-center justify-between opacity-80 hover:opacity-100 transition">
+<div class="flex items-center space-x-3 min-w-0">
+<div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex-shrink-0 flex items-center justify-center text-lg">
+              ⚡
+            </div>
+<div class="min-w-0">
+<h4 class="text-xs font-bold text-slate-900 truncate">Ginger Turmeric Shot</h4>
+<p class="text-[11px] text-slate-500 truncate">2 fl oz • Cayenne Boost</p>
+<span class="text-[10px] text-slate-400 font-medium">$2.90 • Arrived Intact</span>
+</div>
+</div>
+<div class="w-5 h-5 rounded-md border-2 border-slate-300"></div>
+</div>
+</div>
+</section>
+<!-- Step 3: Photo Evidence & Description -->
+<section class="space-y-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="w-5 h-5 rounded-full bg-primary-container text-white text-[11px] font-bold flex items-center justify-center">3</span>
+<h3 class="text-sm font-bold text-slate-900">Upload photo evidence</h3>
+</div>
+<span class="text-[10px] font-bold px-2.5 py-0.5 bg-emerald-100 text-primary rounded-full">Instant Approval</span>
+</div>
+<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+<div class="grid grid-cols-3 gap-2">
+<!-- Photo 1: Courier Drop Reference Photo from DataStore -->
+<div class="relative aspect-square rounded-xl overflow-hidden border border-slate-200 bg-slate-50 group">
+<img alt="Courier Drop reference" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida/AEtjO1XVUqQVfUGnCnoYjxq2Iq4wdwJ5NrodlE_MS9ioOQWUtqhBer05Eh2qytjQPEUGJ3BbIA5aetylpvkhF4naFHtu_2u4qwVRdLEZZTZZadhb9odlmDxujDPiRTsRYKuXAOvVQD4egmXz9-zudrFQgN6uCWE2mgdGUgX-vimqMH8fd0ahiCfB2XonoJydbRxyQEcY8jEZ_Xk9Hwmojon5XhagAt8A1kWxFojmuUWb7U8rtsghx-ays-dKFQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-between p-1.5">
+<span class="self-start text-[8px] font-bold text-white bg-slate-900/60 px-1.5 py-0.5 rounded backdrop-blur-xs">Drop Photo</span>
+<span class="text-[8px] text-white/90 font-medium">9:41 AM</span>
+</div>
+</div>
+<!-- Photo 2: User Leaking Evidence Preview -->
+<div class="relative aspect-square rounded-xl overflow-hidden border-2 border-rose-300 bg-rose-50/50 flex flex-col items-center justify-center text-center p-1">
+<div class="w-8 h-8 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-1">
+<span class="material-symbols-outlined text-base">broken_image</span>
+</div>
+<span class="text-[9px] font-bold text-rose-700">cap_leak.jpg</span>
+<div class="absolute top-1 right-1 w-4 h-4 rounded-full bg-slate-900/70 text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[10px]">close</span>
+</div>
+<span class="absolute bottom-1 bg-rose-600 text-[8px] text-white font-bold px-1.5 py-0.2 rounded">Cap Leak</span>
+</div>
+<!-- Photo 3: Add Photo Trigger Button -->
+<button class="aspect-square rounded-xl border-2 border-dashed border-primary-container/60 bg-emerald-50/40 hover:bg-emerald-50 flex flex-col items-center justify-center text-primary transition active:scale-95">
+<span class="material-symbols-outlined text-xl mb-0.5">add_a_photo</span>
+<span class="text-[10px] font-bold">Add Photo</span>
+<span class="text-[8px] text-slate-400 font-medium">JPG/PNG</span>
+</button>
+</div>
+<!-- Note Textarea -->
+<div class="relative">
+<textarea class="w-full text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-container resize-none" placeholder="Provide any additional details..." rows="2">Cap on Green Vitality bottle #1 had a cracked safety seal and leaked roughly 3 oz into the tote.</textarea>
+</div>
+</div>
+</section>
+<!-- Step 4: Desired Resolution Selection -->
+<section class="space-y-2.5">
+<div class="flex items-center space-x-2">
+<span class="w-5 h-5 rounded-full bg-primary-container text-white text-[11px] font-bold flex items-center justify-center">4</span>
+<h3 class="text-sm font-bold text-slate-900">Choose your instant resolution</h3>
+</div>
+<div class="space-y-2">
+<!-- Resolution 1: Priority Rush Replacement (Selected) -->
+<label class="p-3 bg-white rounded-2xl border-2 border-primary-container shadow-sm flex items-start justify-between cursor-pointer transition">
+<div class="flex items-start space-x-3">
+<input checked="" class="mt-1 text-primary focus:ring-primary-container" name="resolution" type="radio" value="redelivery"/>
+<div>
+<div class="flex items-center space-x-2 flex-wrap">
+<h4 class="text-xs font-bold text-slate-900">Priority Rush Replacement</h4>
+<span class="px-2 py-0.2 bg-primary-container text-white text-[9px] font-bold rounded-full">Recommended</span>
+</div>
+<p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                Freshly bottle &amp; dispatch 1x Green Vitality within 25 mins.
+              </p>
+<div class="flex items-center space-x-1.5 mt-1.5 text-[10px] text-primary font-semibold">
+<span>⚡ ETA: 10:15 AM</span>
+<span>•</span>
+<span>Free Chilled Dispatch</span>
+</div>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-brand-50 text-primary flex items-center justify-center font-bold text-sm flex-shrink-0">
+            🛵
+          </div>
+</label>
+<!-- Resolution 2: PureDrop Credit -->
+<label class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-start justify-between cursor-pointer hover:border-emerald-300 transition">
+<div class="flex items-start space-x-3">
+<input class="mt-1 text-primary focus:ring-primary-container" name="resolution" type="radio" value="wallet_credit"/>
+<div>
+<h4 class="text-xs font-bold text-slate-900">Instant PureDrop Credit + 15% Bonus</h4>
+<p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                $7.00 + $1.05 bonus ($8.05 total) added directly to your PureDrop wallet.
+              </p>
+<span class="inline-block mt-1 text-[10px] text-amber-600 font-semibold">Instant availability for future drops</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
+            🪙
+          </div>
+</label>
+<!-- Resolution 3: Original Payment Refund -->
+<label class="p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs flex items-start justify-between cursor-pointer hover:border-emerald-300 transition">
+<div class="flex items-start space-x-3">
+<input class="mt-1 text-primary focus:ring-primary-container" name="resolution" type="radio" value="refund"/>
+<div>
+<h4 class="text-xs font-bold text-slate-900">Refund to Original Payment</h4>
+<p class="text-[11px] text-slate-600 mt-0.5 leading-snug">
+                $7.00 refunded to Apple Pay (Visa ending 4242).
+              </p>
+<span class="inline-block mt-1 text-[10px] text-slate-400 font-medium">Processed in 1–3 business days</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm flex-shrink-0">
+            💳
+          </div>
+</label>
+</div>
+</section>
+<!-- Courier Fairness Reassurance -->
+<div class="p-3 bg-emerald-50/70 rounded-2xl border border-emerald-100 text-[11px] text-slate-600 flex items-start space-x-2.5">
+<span class="material-symbols-outlined text-primary text-base mt-0.5 flex-shrink-0">shield_person</span>
+<p class="leading-relaxed">
+        Courier <span class="font-semibold text-slate-800">Mateo Ramirez</span> is protected under PureDrop’s packaging fault policy and won't be penalized for sealed bottle seal failures.
+      </p>
+</div>
+</main>
+<!-- Bottom Sticky Mobile CTA Bar -->
+<footer class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-100 px-4 pt-3 pb-6 z-40 max-w-lg mx-auto">
+<button class="w-full py-3.5 bg-primary-container hover:bg-brand-600 active:scale-[0.98] text-white font-bold text-sm rounded-full shadow-lg shadow-emerald-700/20 flex items-center justify-center space-x-2 transition">
+<span>Submit &amp; Request Replacement</span>
+<span class="material-symbols-outlined text-base">arrow_forward</span>
+</button>
+<p class="text-center text-[10px] text-slate-500 mt-2 font-medium">
+      PureDrop Automated Resolution • &lt; 2 mins turnaround
+    </p>
+</footer>
+</body></html>

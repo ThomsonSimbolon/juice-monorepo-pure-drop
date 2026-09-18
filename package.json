@@ -1,0 +1,22 @@
+{
+  "name": "juice-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "check-types": "turbo run check-types",
+    "lint": "turbo run lint",
+    "db:generate": "npm run db:generate --workspace=@juice/db",
+    "db:push": "npm run db:push --workspace=@juice/db",
+    "db:seed": "npm run db:seed --workspace=@juice/db"
+  },
+  "devDependencies": {
+    "turbo": "^2.0.14",
+    "typescript": "^5.5.4"
+  }
+}

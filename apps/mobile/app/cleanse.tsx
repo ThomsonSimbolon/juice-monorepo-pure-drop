@@ -3,13 +3,12 @@ import {
   View,
   Text,
   StyleSheet,
-  Image,
   TouchableOpacity,
   ScrollView,
   SafeAreaView
 } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowLeft, Sparkles, CheckCircle2, Star, Gift, ArrowRight } from 'lucide-react-native';
+import { ArrowLeft, Sparkles, Star, Gift, ArrowRight } from 'lucide-react-native';
 import { MOCK_CLEANSE_PLANS, formatCurrency } from '@juice/shared';
 import { useCartStore } from '@juice/store';
 

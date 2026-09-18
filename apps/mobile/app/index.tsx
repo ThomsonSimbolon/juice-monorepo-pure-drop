@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
 import { router } from 'expo-router';
-import { ArrowRight, LogIn, Sparkles, Leaf, Star, ShieldCheck } from 'lucide-react-native';
+import { ArrowRight, LogIn, Leaf, Star, ShieldCheck } from 'lucide-react-native';
 
 export default function OnboardingScreen() {
   return (

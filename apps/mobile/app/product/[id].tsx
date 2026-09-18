@@ -9,7 +9,7 @@ import {
   SafeAreaView
 } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
-import { ArrowLeft, Star, Droplets, Minus, Plus, ShoppingBag, ShieldCheck, Heart } from 'lucide-react-native';
+import { ArrowLeft, Star, Minus, Plus, ShoppingBag, Heart } from 'lucide-react-native';
 import { MOCK_PRODUCTS, formatCurrency } from '@juice/shared';
 import { useCartStore } from '@juice/store';
 

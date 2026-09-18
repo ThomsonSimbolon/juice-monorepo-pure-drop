@@ -28,9 +28,6 @@ export default function CheckoutScreen() {
   const [paymentMethod, setPaymentMethod] = useState<'apple_pay' | 'visa' | 'paypal'>('apple_pay');
   const [orderPlaced, setOrderPlaced] = useState(false);
 
-  const getSubtotal = useCartStore((state) => state.getSubtotal);
-  const getDeliveryFee = useCartStore((state) => state.getDeliveryFee);
-  const getDiscount = useCartStore((state) => state.getDiscount);
   const getGrandTotal = useCartStore((state) => state.getGrandTotal);
   const getRewardPoints = useCartStore((state) => state.getRewardPoints);
   const clearCart = useCartStore((state) => state.clearCart);

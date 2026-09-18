@@ -14,16 +14,14 @@ import {
   Search,
   SlidersHorizontal,
   Bell,
-  Sparkles,
   ArrowRight,
   Plus,
   Star,
   ShoppingBag,
   Droplets,
-  Flame,
   Zap
 } from 'lucide-react-native';
-import { MOCK_PRODUCTS, MOCK_CATEGORIES, formatCurrency } from '@juice/shared';
+import { MOCK_PRODUCTS, formatCurrency } from '@juice/shared';
 import { useCartStore } from '@juice/store';
 
 export default function HomeScreen() {

@@ -10,7 +10,7 @@ import {
   SafeAreaView
 } from 'react-native';
 import { router } from 'expo-router';
-import { Search, Plus, Star, ShoppingBag, ArrowLeft } from 'lucide-react-native';
+import { Search, Plus, Star, ShoppingBag } from 'lucide-react-native';
 import { MOCK_PRODUCTS, formatCurrency } from '@juice/shared';
 import { useCartStore } from '@juice/store';
 

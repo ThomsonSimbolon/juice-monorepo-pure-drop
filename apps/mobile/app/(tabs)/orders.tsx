@@ -9,15 +9,12 @@ import {
   SafeAreaView
 } from 'react-native';
 import {
-  Package,
   Clock,
   MapPin,
   Phone,
   MessageCircle,
   Bike,
-  CheckCircle2,
-  AlertCircle,
-  ChevronRight
+  CheckCircle2
 } from 'lucide-react-native';
 
 export default function OrdersScreen() {

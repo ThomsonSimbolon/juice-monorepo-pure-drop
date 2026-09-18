@@ -7,8 +7,7 @@ import {
   ScrollView,
   SafeAreaView
 } from 'react-native';
-import { Award, Sparkles, QrCode, Smartphone, RefreshCw, UserPlus, Gift, Calendar, CheckCircle2 } from 'lucide-react-native';
-import { useCartStore } from '@juice/store';
+import { Sparkles, QrCode, Smartphone, RefreshCw, UserPlus, Gift, Calendar, CheckCircle2 } from 'lucide-react-native';
 
 export default function RewardsScreen() {
   const [activeTab, setActiveTab] = useState<'points' | 'subscriptions'>('points');

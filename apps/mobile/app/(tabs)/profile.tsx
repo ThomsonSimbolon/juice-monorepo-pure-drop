@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { router } from 'expo-router';
 import {
-  User,
   MapPin,
   CreditCard,
   Bell,

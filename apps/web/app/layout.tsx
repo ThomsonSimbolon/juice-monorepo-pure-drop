@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
 
 export const metadata: Metadata = {
   title: 'PureDrop • Cold-Pressed Juices & Organic Smoothies',
@@ -15,12 +13,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-[#FAF8FF] text-[#131B2E]">
-        <Navbar />
-        <main className="flex-1">
-          {children}
-        </main>
-        <Footer />
+      <body className="min-h-screen antialiased bg-[#FAF8FF] text-[#131B2E]">
+        {children}
       </body>
     </html>
   );

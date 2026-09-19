@@ -55,8 +55,27 @@ export const toggleStockSchema = z.object({
   isActive: z.boolean()
 });
 
+export const productSchema = z.object({
+  name: z.string().min(2, 'Name must be at least 2 characters'),
+  categoryId: z.string().optional(),
+  tagline: z.string().optional(),
+  description: z.string().optional(),
+  imageUrl: z.string(),
+  calories: z.string().optional(),
+  tags: z.array(z.string()).optional(),
+  sizes: z.array(
+    z.object({
+      sizeName: z.string(),
+      price: z.number().positive(),
+      isDefault: z.boolean().optional(),
+      isAvailable: z.boolean().optional()
+    })
+  ).min(1, 'At least one size is required')
+});
+
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
 export type ClaimOrderInput = z.infer<typeof claimOrderSchema>;
+export type ProductInput = z.infer<typeof productSchema>;
 export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
 export type ToggleStockInput = z.infer<typeof toggleStockSchema>;

@@ -90,6 +90,8 @@ export default function CartPage() {
                 <img
                   src={item.imageUrl}
                   alt={item.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-20 h-24 object-cover rounded-2xl bg-[#F2F3FF]"
                 />
                 <div>

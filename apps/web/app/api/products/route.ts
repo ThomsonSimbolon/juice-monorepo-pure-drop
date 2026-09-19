@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { MOCK_PRODUCTS } from '@juice/shared';
+import { serverStore } from '@/lib/server-store';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -36,8 +37,8 @@ export async function GET(request: Request) {
     console.warn('MySQL not reachable, serving fallback catalog data');
   }
 
-  // Graceful fallback to shared catalog data
-  let filtered = MOCK_PRODUCTS;
+  // Graceful fallback to serverStore
+  let filtered = serverStore.getProducts();
   if (category && category !== 'all') {
     filtered = filtered.filter((p) => p.categoryId?.includes(category));
   }
@@ -45,5 +46,16 @@ export async function GET(request: Request) {
     filtered = filtered.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
   }
 
-  return NextResponse.json({ success: true, source: 'mock_fallback', data: filtered });
+  return NextResponse.json({ success: true, source: 'server_store', data: filtered });
 }
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const newProduct = serverStore.addProduct(body);
+    return NextResponse.json({ success: true, data: newProduct });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message }, { status: 500 });
+  }
+}
+

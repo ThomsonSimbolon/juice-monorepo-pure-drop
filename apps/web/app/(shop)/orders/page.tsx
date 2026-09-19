@@ -33,6 +33,8 @@ export default function OrdersTrackingPage() {
             <img
               src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY04jN3vEH52j6ZEu8ymbpNxaVrmiLpW0HMGVNniYaH9LJ9qtqvR7SSi_dV0tTtleATxyoGrIc7NEzXfRtNdP3qhd0mMe0ckOX7z7E7N6Zrz3f87bv10r94v_5XwV2AElsMWoCkZhcDamJFpjDnKGX_e86yg0e7zrvOjjlmTmuTV_2SiEQFoJ3SjTAAp5F9EHySIQn1Xs-yJgmQdVIwqG_EqX19CgVbt-Li79ktm2_jp2OYEATTJXq"
               alt="Delivery proof carrier bag"
+              loading="lazy"
+              decoding="async"
               className="w-full h-64 object-cover rounded-2xl"
             />
             <p className="text-xs text-[#64748B]">
@@ -192,6 +194,8 @@ export default function OrdersTrackingPage() {
               <img
                 src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYSTwcFIlua6BJT8nVXIY4wkYM0a9dyKRm4NhJWbCDoA-8PcaqqKpk7MrgJRzbneIb3Oa5Pn8FhNi9tCq03gXAYP0YY5a7HbRrVsJzkdYWMqwEybVbmBRFUAZBMyjLzWaq5-gyh2xTApUOr9X9k_lxYNRO5MF7a-Nl3o8JfChkm25Rwp_373UCNw6TIf_tIFfHRABMl41uT5KNiZpEUWlPIaM9nvpLtuzWPicTJWI0Qjf6Qppjuwjv"
                 alt="Alex Rivera"
+                loading="lazy"
+                decoding="async"
                 className="w-14 h-14 rounded-full object-cover ring-2 ring-[#E1F2D7]"
               />
               <div>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { toggleStockSchema } from '@juice/shared';
+import { serverStore } from '@/lib/server-store';
 
 export async function PATCH(
   request: Request,
@@ -19,6 +20,9 @@ export async function PATCH(
 
     const { isActive } = validation.data;
 
+    // Update in-memory server store
+    serverStore.toggleProductActive(params.id);
+
     try {
       const updated = await prisma.product.update({
         where: { id: params.id },
@@ -28,7 +32,7 @@ export async function PATCH(
     } catch (dbErr) {
       return NextResponse.json({
         success: true,
-        source: 'simulated',
+        source: 'server_store',
         data: { id: params.id, isActive }
       });
     }

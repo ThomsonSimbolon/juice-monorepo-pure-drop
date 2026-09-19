@@ -102,6 +102,8 @@ export default function HomePage() {
           <img
             src="/images/hero-bottle-transparent.png"
             alt="Cold pressed juice bottle"
+            loading="eager"
+            decoding="async"
             className="w-full h-full object-contain filter drop-shadow-2xl scale-110"
           />
         </div>
@@ -172,6 +174,8 @@ export default function HomePage() {
                     <img
                       src={product.imageUrl}
                       alt={product.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <span className="absolute top-3 left-3 bg-white/90 backdrop-blur-sm text-[#131B2E] text-xs font-bold px-3 py-1 rounded-full shadow-sm">
@@ -257,6 +261,8 @@ export default function HomePage() {
           <img
             src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy04jN3vEH52j6ZEu8ymbpNxaVrmiLpW0HMGVNniYaH9LJ9qtqvR7SSi_dV0tTtleATxyoGrIc7NEzXfRtNdP3qhd0mMe0ckOX7z7E7N6Zrz3f87bv10r94v_5XwV2AElsMWoCkZhcDamJFpjDnKGX_e86yg0e7zrvOjjlmTmuTV_2SiEQFoJ3SjTAAp5F9EHySIQn1Xs-yJgmQdVIwqG_EqX19CgVbt-Li79ktm2_jp2OYEATTJXq"
             alt="Cleanse lineup"
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover rounded-2xl shadow-botanical-md"
           />
         </div>

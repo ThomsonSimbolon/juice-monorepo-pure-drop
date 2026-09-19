@@ -58,6 +58,13 @@ export function calculateRewardPoints(totalAmount: number): number {
 /**
  * Format numeric value to USD currency string.
  */
-export function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+export function formatCurrency(amount: number | string | null | undefined): string {
+  if (amount === null || amount === undefined) {
+    return '$0.00';
+  }
+  const numeric = typeof amount === 'number' ? amount : parseFloat(String(amount));
+  if (isNaN(numeric)) {
+    return '$0.00';
+  }
+  return `$${numeric.toFixed(2)}`;
 }

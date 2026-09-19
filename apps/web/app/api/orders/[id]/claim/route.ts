@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { claimOrderSchema } from '@juice/shared';
+import { serverStore } from '@/lib/server-store';
 
 export async function POST(
   request: Request,
@@ -18,11 +19,54 @@ export async function POST(
     }
 
     const { courierId } = validation.data;
+    const courierName = (body as any).courierName || 'Courier Driver';
 
+    // 1. If order exists in serverStore, prioritize live store atomic claim
+    const liveOrder = serverStore.getOrderById(params.id);
+    if (liveOrder) {
+      if (liveOrder.status !== 'ready_for_dispatch') {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Dispatch Conflict: Status pesanan adalah '${liveOrder.status}', harus 'ready_for_dispatch' untuk dapat dijemput kurir.`
+          },
+          { status: 409 }
+        );
+      }
+
+      if (liveOrder.courierId && liveOrder.courierId !== courierId) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Dispatch Conflict: Pesanan ini sudah diambil oleh kurir lain (${liveOrder.courierName || liveOrder.courierId}).`
+          },
+          { status: 409 }
+        );
+      }
+
+      const updated = serverStore.claimOrder(params.id, courierId, courierName);
+
+      // Best effort mirror to Prisma if DB is running
+      try {
+        await prisma.order.update({
+          where: { id: params.id },
+          data: {
+            courierId,
+            status: 'out_for_delivery',
+            estimatedDeliveryTime: '15-20 min'
+          }
+        });
+      } catch (e) {}
+
+      return NextResponse.json({
+        success: true,
+        source: 'live_store',
+        data: updated
+      });
+    }
+
+    // 2. Otherwise try Prisma atomic updateMany
     try {
-      // ATOMIC OPTIMISTIC LOCKING:
-      // Prevents dispatch race condition when multiple couriers try to claim the same order concurrently.
-      // Guarantees: WHERE id = :orderId AND courier_id IS NULL AND status = 'ready_for_dispatch'
       const claimResult = await prisma.order.updateMany({
         where: {
           id: params.id,
@@ -41,7 +85,7 @@ export async function POST(
           {
             success: false,
             error:
-              'Dispatch Conflict: This order has already been claimed by another courier or is no longer available for pickup.'
+              'Dispatch Conflict: Pesanan ini telah diambil oleh kurir lain atau belum siap dijemput.'
           },
           { status: 409 }
         );
@@ -61,17 +105,8 @@ export async function POST(
         source: 'mysql_atomic',
         data: updatedOrder
       });
-    } catch (dbErr) {
-      return NextResponse.json({
-        success: true,
-        source: 'simulated',
-        data: {
-          id: params.id,
-          courierId,
-          status: 'out_for_delivery',
-          estimatedDeliveryTime: '15-20 min'
-        }
-      });
+    } catch (dbErr: any) {
+      return NextResponse.json({ success: false, error: dbErr.message }, { status: 500 });
     }
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

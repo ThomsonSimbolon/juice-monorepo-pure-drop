@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { createOrderSchema } from '@juice/shared';
+import { serverStore } from '@/lib/server-store';
 
 export async function GET() {
   try {
@@ -13,44 +14,19 @@ export async function GET() {
       },
       orderBy: { createdAt: 'desc' }
     });
-    return NextResponse.json({ success: true, source: 'mysql', data: orders });
+    if (orders && orders.length > 0) {
+      return NextResponse.json({ success: true, source: 'mysql', data: orders });
+    }
   } catch (error) {
-    console.warn('MySQL not reachable, serving sample order');
-    return NextResponse.json({
-      success: true,
-      source: 'mock',
-      data: [
-        {
-          id: 'ord_sample_8821',
-          orderNumber: 'JS-8821',
-          subtotal: 13.00,
-          deliveryFee: 2.50,
-          discount: 0.00,
-          totalAmount: 15.50,
-          deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
-          deliveryType: 'asap',
-          paymentMethod: 'apple_pay',
-          paymentStatus: 'paid',
-          status: 'blending',
-          estimatedDeliveryTime: '20-30 min',
-          createdAt: new Date().toISOString(),
-          items: [
-            {
-              id: 'ord_item_1',
-              sizeName: '16 oz',
-              quantity: 2,
-              unitPrice: 6.50,
-              totalPrice: 13.00,
-              product: {
-                name: 'Green Vitality Juice',
-                imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAbXEmSRkqfJE01gxXGp3IkKjiCtjrwNbcMSIjc8wOOM1jGZnGPInkQ2-GlYj5y97To2VcQmnfAUhPjJFz6QwKO2f844yQ-1vH9Y3N3G09JUCeJNKnLJGXEdnnDiYK9w2FrgWOys-_P-hK9rPE0RJbUN8kyGVnMK_oGKXuHJgiEGwfKG8y1skUDp558J92vK1lmnRPO_wwFF4RqW_0TzI-ogptyn_9HNiuPwMNEEaTQynD9M8AmyGNc'
-              }
-            }
-          ]
-        }
-      ]
-    });
+    // MySQL offline or unseeded, use serverStore
   }
+
+  // Fallback to live serverStore
+  return NextResponse.json({
+    success: true,
+    source: 'live-store',
+    data: serverStore.getOrders()
+  });
 }
 
 export async function POST(request: Request) {
@@ -65,26 +41,34 @@ export async function POST(request: Request) {
       );
     }
 
-    const { items, deliveryAddress, deliveryType, paymentMethod } = validation.data;
-    const subtotal = items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    const deliveryFee = 2.50;
-    const totalAmount = subtotal + deliveryFee;
-    const orderNumber = `JS-${Math.floor(1000 + Math.random() * 9000)}`;
+    const { items, deliveryAddress, deliveryType, paymentMethod, userId } = validation.data;
 
+    // 1. Create in serverStore (instant live updates across KDS, Courier, Admin)
+    const newLiveOrder = serverStore.createOrder({
+      items,
+      deliveryAddress,
+      deliveryType,
+      paymentMethod,
+      userId
+    });
+
+    // 2. Also persist to Prisma if database is connected
     try {
-      const newOrder = await prisma.order.create({
+      await prisma.order.create({
         data: {
-          userId: validation.data.userId || 'usr_emma_default',
-          orderNumber,
-          subtotal,
-          deliveryFee,
+          id: newLiveOrder.id,
+          userId: userId || 'usr_emma_default',
+          orderNumber: newLiveOrder.orderNumber,
+          paymentReference: newLiveOrder.paymentReference,
+          subtotal: newLiveOrder.subtotal,
+          deliveryFee: newLiveOrder.deliveryFee,
           discount: 0,
-          totalAmount,
+          totalAmount: newLiveOrder.totalAmount,
           deliveryAddress,
           deliveryType,
           paymentMethod,
           paymentStatus: 'paid',
-          status: 'pending',
+          status: 'paid',
           estimatedDeliveryTime: '20-30 min',
           items: {
             create: items.map((i) => ({
@@ -95,30 +79,17 @@ export async function POST(request: Request) {
               totalPrice: i.unitPrice * i.quantity
             }))
           }
-        },
-        include: { items: true }
-      });
-
-      return NextResponse.json({ success: true, source: 'mysql', data: newOrder });
-    } catch (dbErr) {
-      console.warn('MySQL not reachable, returning simulated placed order');
-      return NextResponse.json({
-        success: true,
-        source: 'simulated',
-        data: {
-          id: `ord_${Date.now()}`,
-          orderNumber,
-          subtotal,
-          deliveryFee,
-          totalAmount,
-          deliveryAddress,
-          deliveryType,
-          paymentMethod,
-          status: 'pending',
-          estimatedDeliveryTime: '20-30 min'
         }
       });
+    } catch (dbErr) {
+      // Prisma write non-blocking
     }
+
+    return NextResponse.json({
+      success: true,
+      source: 'live-store',
+      data: newLiveOrder
+    });
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });
   }

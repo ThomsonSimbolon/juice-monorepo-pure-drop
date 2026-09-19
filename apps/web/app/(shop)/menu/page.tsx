@@ -104,6 +104,8 @@ export default function MenuPage() {
                   <img
                     src={product.imageUrl}
                     alt={product.name}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover"
                   />
                   <span className="absolute top-2 left-2 bg-white/90 backdrop-blur-sm text-[#131B2E] text-[10px] font-bold px-2 py-0.5 rounded-full">

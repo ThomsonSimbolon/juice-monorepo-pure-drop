@@ -1,6 +1,29 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { updateOrderStatusSchema, calculateRewardPoints } from '@juice/shared';
+import { serverStore } from '@/lib/server-store';
+
+export async function GET(
+  request: Request,
+  { params }: { params: { id: string } }
+) {
+  const order = serverStore.getOrderById(params.id);
+  if (order) {
+    return NextResponse.json({ success: true, data: order });
+  }
+
+  try {
+    const dbOrder = await prisma.order.findUnique({
+      where: { id: params.id },
+      include: { items: { include: { product: true } }, user: true }
+    });
+    if (dbOrder) {
+      return NextResponse.json({ success: true, data: dbOrder });
+    }
+  } catch (err) {}
+
+  return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+}
 
 export async function PATCH(
   request: Request,
@@ -19,36 +42,60 @@ export async function PATCH(
 
     const { status, estimatedDeliveryTime, courierId, adminOverride } = validation.data;
 
-    try {
-      const existingOrder = await prisma.order.findUnique({
-        where: { id: params.id },
-        include: { user: true }
-      });
+    // 1. Update in serverStore
+    const liveOrder = serverStore.getOrderById(params.id);
 
-      if (!existingOrder) {
-        return NextResponse.json(
-          { success: false, error: 'Order not found' },
-          { status: 404 }
-        );
-      }
-
-      // Cancellation Rule:
-      // Customer-initiated cancel: only allowed if status is 'pending' or 'paid' before 'blending'
+    if (liveOrder) {
       if (status === 'cancelled') {
         const nonCancellableStates = ['blending', 'ready_for_dispatch', 'out_for_delivery', 'delivered'];
-        if (nonCancellableStates.includes(existingOrder.status) && !adminOverride) {
+        if (nonCancellableStates.includes(liveOrder.status) && !adminOverride) {
           return NextResponse.json(
             {
               success: false,
               error:
-                'Cancellation rejected: Ingredients have already been cold-pressed and blended. Only Super Admin can override.'
+                'Cancellation rejected: Ingredients have already been blended. Only Super Admin can override.'
             },
             { status: 403 }
           );
         }
       }
 
-      // Update Order
+      const updatedLive = serverStore.updateOrder(params.id, {
+        status: status as any,
+        paymentStatus: status === 'cancelled' ? 'refunded' : undefined,
+        courierId: courierId || undefined,
+        courierName: courierId ? 'Budi (Motorbike #1)' : undefined
+      });
+
+      // 2. Also try update in Prisma
+      try {
+        await prisma.order.update({
+          where: { id: params.id },
+          data: {
+            status: status as any,
+            ...(estimatedDeliveryTime && { estimatedDeliveryTime }),
+            ...(courierId && { courierId })
+          }
+        });
+      } catch (e) {}
+
+      return NextResponse.json({
+        success: true,
+        source: 'live-store',
+        data: updatedLive
+      });
+    }
+
+    // If not in serverStore, attempt Prisma update
+    try {
+      const existingOrder = await prisma.order.findUnique({
+        where: { id: params.id }
+      });
+
+      if (!existingOrder) {
+        return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+      }
+
       const updated = await prisma.order.update({
         where: { id: params.id },
         data: {
@@ -58,47 +105,9 @@ export async function PATCH(
         }
       });
 
-      // Auto-Credit Reward Points Engine upon DELIVERED ($1 = 10 Points)
-      let pointsAwarded = 0;
-      if (status === 'delivered' && existingOrder.status !== 'delivered') {
-        pointsAwarded = calculateRewardPoints(Number(existingOrder.totalAmount));
-
-        await prisma.$transaction([
-          prisma.user.update({
-            where: { id: existingOrder.userId },
-            data: {
-              rewardPoints: { increment: pointsAwarded }
-            }
-          }),
-          prisma.rewardLog.create({
-            data: {
-              userId: existingOrder.userId,
-              pointsDelta: pointsAwarded,
-              reason: `Order #${existingOrder.orderNumber} Earn ($1 = 10 Pts)`
-            }
-          })
-        ]);
-      }
-
-      return NextResponse.json({
-        success: true,
-        source: 'mysql',
-        data: updated,
-        pointsAwarded
-      });
-    } catch (dbErr: any) {
-      // Fallback simulation when MySQL is offline
-      return NextResponse.json({
-        success: true,
-        source: 'simulated',
-        data: {
-          id: params.id,
-          status,
-          estimatedDeliveryTime,
-          courierId
-        },
-        pointsAwarded: status === 'delivered' ? 155 : 0
-      });
+      return NextResponse.json({ success: true, source: 'mysql', data: updated });
+    } catch (e: any) {
+      return NextResponse.json({ success: false, error: e.message }, { status: 500 });
     }
   } catch (err: any) {
     return NextResponse.json({ success: false, error: err.message }, { status: 500 });

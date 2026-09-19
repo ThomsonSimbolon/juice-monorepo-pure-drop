@@ -19,7 +19,8 @@ import {
   Star,
   ShoppingBag,
   Droplets,
-  Zap
+  Zap,
+  Calendar
 } from 'lucide-react-native';
 import { MOCK_PRODUCTS, formatCurrency } from '@juice/shared';
 import { useCartStore } from '@juice/store';
@@ -165,6 +166,26 @@ export default function HomeScreen() {
           </View>
           <View style={styles.cleanseBadge}>
             <Text style={styles.cleanseBadgeText}>Up to 20% Off</Text>
+          </View>
+        </TouchableOpacity>
+
+        {/* Subscription Builder Shortcut Card */}
+        <TouchableOpacity
+          style={[styles.cleanseShortcut, { marginTop: 10, borderColor: '#5EAA2B', backgroundColor: '#F2F9ED' }]}
+          activeOpacity={0.85}
+          onPress={() => router.push('/subscriptions')}
+        >
+          <View style={styles.cleanseLeft}>
+            <View style={[styles.cleanseIconPill, { backgroundColor: '#5EAA2B' }]}>
+              <Calendar size={18} color="#FFFFFF" />
+            </View>
+            <View>
+              <Text style={styles.cleanseTitle}>Weekly Smoothie Club</Text>
+              <Text style={styles.cleanseSub}>Dawn auto-delivery • 10% auto-savings</Text>
+            </View>
+          </View>
+          <View style={[styles.cleanseBadge, { backgroundColor: '#5EAA2B' }]}>
+            <Text style={[styles.cleanseBadgeText, { color: '#FFFFFF' }]}>Join Club</Text>
           </View>
         </TouchableOpacity>
 

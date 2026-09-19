@@ -7,23 +7,41 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum Role {
+  customer
+  operator
+  courier
+  admin
+}
+
 enum OrderStatus {
   pending
+  paid
   blending
+  ready_for_dispatch
   out_for_delivery
   delivered
   cancelled
 }
 
-enum Role {
-  customer
-  admin
-  operator
-}
-
 enum DeliveryType {
   asap
   scheduled
+}
+
+enum PaymentMethod {
+  visa
+  mastercard
+  paypal
+  apple_pay
+  qris
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
 }
 
 enum SubscriptionPlanType {
@@ -50,8 +68,10 @@ model User {
   createdAt       DateTime       @default(now()) @map("created_at")
   updatedAt       DateTime       @updatedAt @map("updated_at")
 
-  orders          Order[]
+  orders          Order[]        @relation("CustomerOrders")
+  dispatchedOrders Order[]       @relation("CourierDeliveries")
   subscriptions   Subscription[]
+  pointLogs       RewardLog[]
 
   @@map("users")
 }
@@ -78,7 +98,7 @@ model Product {
   imageUrl    String         @map("image_url") @db.VarChar(500)
   rating      Decimal        @default(5.0) @db.Decimal(2, 1)
   calories    String?        @db.VarChar(50)
-  tags        Json?
+  tags        Json?          // Array e.g. ["Cold-Pressed", "100% Natural"]
   isActive    Boolean        @default(true) @map("is_active")
   createdAt   DateTime       @default(now()) @map("created_at")
   updatedAt   DateTime       @updatedAt @map("updated_at")
@@ -91,13 +111,14 @@ model Product {
 }
 
 model ProductSize {
-  id        String   @id @default(uuid()) @db.VarChar(36)
-  productId String   @map("product_id") @db.VarChar(36)
-  sizeName  String   @map("size_name") @db.VarChar(50)
-  price     Decimal  @db.Decimal(10, 2)
-  isDefault Boolean  @default(false) @map("is_default")
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  productId   String   @map("product_id") @db.VarChar(36)
+  sizeName    String   @map("size_name") @db.VarChar(50) // '12 oz', '16 oz', '20 oz'
+  price       Decimal  @db.Decimal(10, 2)
+  isDefault   Boolean  @default(false) @map("is_default")
+  isAvailable Boolean  @default(true) @map("is_available") // Kitchen Operator out-of-stock toggle per-size
 
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@unique([productId, sizeName])
   @@map("product_sizes")
@@ -105,7 +126,7 @@ model ProductSize {
 
 model CleansePlan {
   id           String   @id @default(uuid()) @db.VarChar(36)
-  title        String   @db.VarChar(150)
+  title        String   @db.VarChar(150) // '1 Day Cleanse', '3 Day Cleanse', '5 Day Cleanse'
   durationDays Int      @map("duration_days") @db.UnsignedInt
   bottleCount  Int      @map("bottle_count") @db.UnsignedInt
   price        Decimal  @db.Decimal(10, 2)
@@ -121,21 +142,24 @@ model CleansePlan {
 model Order {
   id                    String        @id @default(uuid()) @db.VarChar(36)
   userId                String        @map("user_id") @db.VarChar(36)
+  courierId             String?       @map("courier_id") @db.VarChar(36)
   orderNumber           String        @unique @map("order_number") @db.VarChar(50)
+  paymentReference      String?       @unique @map("payment_reference") @db.VarChar(100) // Webhook idempotency key
   subtotal              Decimal       @db.Decimal(10, 2)
   deliveryFee           Decimal       @default(2.50) @map("delivery_fee") @db.Decimal(10, 2)
   discount              Decimal       @default(0.00) @db.Decimal(10, 2)
   totalAmount           Decimal       @map("total_amount") @db.Decimal(10, 2)
   deliveryAddress       String        @map("delivery_address") @db.Text
   deliveryType          DeliveryType  @default(asap) @map("delivery_type")
-  paymentMethod         String        @map("payment_method") @db.VarChar(50)
-  paymentStatus         String        @default("pending") @map("payment_status") @db.VarChar(50)
+  paymentMethod         PaymentMethod @default(visa) @map("payment_method")
+  paymentStatus         PaymentStatus @default(pending) @map("payment_status")
   status                OrderStatus   @default(pending)
   estimatedDeliveryTime String?       @default("20-30 min") @map("estimated_delivery_time") @db.VarChar(50)
   createdAt             DateTime      @default(now()) @map("created_at")
   updatedAt             DateTime      @updatedAt @map("updated_at")
 
-  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                  User          @relation("CustomerOrders", fields: [userId], references: [id], onDelete: Cascade)
+  courier               User?         @relation("CourierDeliveries", fields: [courierId], references: [id], onDelete: SetNull)
   items                 OrderItem[]
 
   @@map("orders")
@@ -170,4 +194,16 @@ model Subscription {
   user               User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("subscriptions")
+}
+
+model RewardLog {
+  id          String   @id @default(uuid()) @db.VarChar(36)
+  userId      String   @map("user_id") @db.VarChar(36)
+  pointsDelta Int      @map("points_delta") // Positif untuk earn (+10), negatif untuk redeem (-500)
+  reason      String   @db.VarChar(255) // "Order #JS-8821 Earn", "Redeem $5 Off Voucher"
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reward_logs")
 }

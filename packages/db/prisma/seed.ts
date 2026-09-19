@@ -1,11 +1,11 @@
-import { PrismaClient, Role, OrderStatus, DeliveryType } from '@prisma/client';
+import { PrismaClient, Role, OrderStatus, DeliveryType, PaymentMethod, PaymentStatus } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
 async function main() {
   console.log('🌱 Seeding MySQL Database for Juice & Smoothie Monorepo...');
 
-  // 1. Seed User (Emma Watson)
+  // 1. Seed Customer User (Emma Watson)
   const user = await prisma.user.upsert({
     where: { email: 'emma.wellness@example.com' },
     update: {},
@@ -20,7 +20,7 @@ async function main() {
       role: Role.customer
     }
   });
-  console.log(`✅ User seeded: ${user.fullName} (${user.email})`);
+  console.log(`✅ Customer seeded: ${user.fullName} (${user.email})`);
 
   // 2. Seed Admin User
   await prisma.user.upsert({
@@ -37,7 +37,38 @@ async function main() {
     }
   });
 
-  // 3. Seed Categories
+  // 3. Seed Operator / Kitchen Barista (Dan Barista)
+  await prisma.user.upsert({
+    where: { email: 'operator@puresip.com' },
+    update: {},
+    create: {
+      id: 'usr_operator_dan',
+      email: 'operator@puresip.com',
+      fullName: 'Dan Barista',
+      phone: '+1 (555) 888-1234',
+      rewardPoints: 0,
+      defaultAddress: 'Kitchen Barista Station 1',
+      role: Role.operator
+    }
+  });
+
+  // 4. Seed Courier (Alex Rivera)
+  const courier = await prisma.user.upsert({
+    where: { email: 'alex.courier@puresip.com' },
+    update: {},
+    create: {
+      id: 'usr_courier_alex',
+      email: 'alex.courier@puresip.com',
+      fullName: 'Alex Rivera',
+      phone: '+1 (555) 777-5678',
+      rewardPoints: 0,
+      defaultAddress: 'Beverly Hills Dispatch Hub',
+      role: Role.courier
+    }
+  });
+  console.log(`✅ Courier seeded: ${courier.fullName} (${courier.email})`);
+
+  // 5. Seed Categories
   const categoriesData = [
     { id: 'cat_juices', name: 'Juices', slug: 'juices', icon: 'water_drop', sortOrder: 1 },
     { id: 'cat_smoothies', name: 'Smoothies', slug: 'smoothies', icon: 'blender', sortOrder: 2 },
@@ -55,7 +86,7 @@ async function main() {
   }
   console.log(`✅ ${categoriesData.length} categories seeded`);
 
-  // 4. Seed Products and Sizes
+  // 6. Seed Products and Sizes
   const productsData = [
     {
       id: 'prod_green_vitality',
@@ -202,7 +233,7 @@ async function main() {
   }
   console.log(`✅ ${productsData.length} products with sizes seeded`);
 
-  // 5. Seed Cleanse Plans
+  // 7. Seed Cleanse Plans
   const cleansePlans = [
     {
       id: 'cleanse_1_day',
@@ -245,7 +276,7 @@ async function main() {
   }
   console.log(`✅ ${cleansePlans.length} cleanse plans seeded`);
 
-  // 6. Seed Sample Order (JS-8821)
+  // 8. Seed Sample Order with Courier link
   const orderNumber = 'JS-8821';
   const existingOrder = await prisma.order.findUnique({ where: { orderNumber } });
 
@@ -254,6 +285,7 @@ async function main() {
       data: {
         id: 'ord_sample_8821',
         userId: user.id,
+        courierId: courier.id,
         orderNumber,
         subtotal: 13.00,
         deliveryFee: 2.50,
@@ -261,8 +293,8 @@ async function main() {
         totalAmount: 15.50,
         deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
         deliveryType: DeliveryType.asap,
-        paymentMethod: 'apple_pay',
-        paymentStatus: 'paid',
+        paymentMethod: PaymentMethod.apple_pay,
+        paymentStatus: PaymentStatus.paid,
         status: OrderStatus.blending,
         estimatedDeliveryTime: '20-30 min',
         items: {
@@ -281,6 +313,26 @@ async function main() {
     });
     console.log(`✅ Sample order ${orderNumber} seeded`);
   }
+
+  // 9. Seed Reward Logs
+  await prisma.rewardLog.createMany({
+    data: [
+      {
+        id: 'rew_log_1',
+        userId: user.id,
+        pointsDelta: 155,
+        reason: 'Order #JS-8821 Earn ($1 = 10 Pts)'
+      },
+      {
+        id: 'rew_log_2',
+        userId: user.id,
+        pointsDelta: 165,
+        reason: 'Welcome Herbalist Bonus'
+      }
+    ],
+    skipDuplicates: true
+  });
+  console.log('✅ Reward logs seeded');
 
   console.log('🎉 Database seeding complete!');
 }

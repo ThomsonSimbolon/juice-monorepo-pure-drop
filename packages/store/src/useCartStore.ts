@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { CartItem, DeliveryType } from '@juice/shared';
+import { CartItem, DeliveryType, OrderStatus } from '@juice/shared';
 import {
   calculateSubtotal,
   calculateDiscount,
@@ -9,6 +9,16 @@ import {
   PROMO_CODES
 } from '@juice/shared';
 
+export interface ActiveOrderState {
+  orderNumber: string;
+  status: OrderStatus;
+  estimatedDeliveryTime: string;
+  totalAmount: number;
+  deliveryAddress: string;
+  courierName: string;
+  courierPhone: string;
+}
+
 export interface CartStoreState {
   items: CartItem[];
   promoCode: string | null;
@@ -16,6 +26,7 @@ export interface CartStoreState {
   deliveryType: DeliveryType;
   deliveryAddress: string;
   paymentMethod: string;
+  activeOrder: ActiveOrderState | null;
 
   // Actions
   addItem: (item: Omit<CartItem, 'id'>) => void;
@@ -27,6 +38,8 @@ export interface CartStoreState {
   setDeliveryAddress: (address: string) => void;
   setPaymentMethod: (method: string) => void;
   clearCart: () => void;
+  setActiveOrder: (order: ActiveOrderState | null) => void;
+  updateActiveOrderStatus: (status: OrderStatus) => void;
 
   // Selectors / Getters
   getSubtotal: () => number;
@@ -39,7 +52,6 @@ export interface CartStoreState {
 
 export const useCartStore = create<CartStoreState>((set, get) => ({
   items: [
-    // Pre-populate with 1 initial item matching assets-stich design demo if empty
     {
       id: 'prod_green_vitality-16 oz',
       productId: 'prod_green_vitality',
@@ -56,6 +68,15 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
   deliveryType: 'asap',
   deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
   paymentMethod: 'apple_pay',
+  activeOrder: {
+    orderNumber: 'JS-8821',
+    status: 'blending',
+    estimatedDeliveryTime: '20-30 min',
+    totalAmount: 15.50,
+    deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
+    courierName: 'Alex Rivera',
+    courierPhone: '+1 (555) 777-5678'
+  },
 
   addItem: (item) => {
     const id = `${item.productId}-${item.size}`;
@@ -114,8 +135,13 @@ export const useCartStore = create<CartStoreState>((set, get) => ({
   setDeliveryType: (type) => set({ deliveryType: type }),
   setDeliveryAddress: (address) => set({ deliveryAddress: address }),
   setPaymentMethod: (method) => set({ paymentMethod: method }),
-
   clearCart: () => set({ items: [] }),
+
+  setActiveOrder: (order) => set({ activeOrder: order }),
+  updateActiveOrderStatus: (status) =>
+    set((state) => ({
+      activeOrder: state.activeOrder ? { ...state.activeOrder, status } : null
+    })),
 
   getSubtotal: () => {
     return calculateSubtotal(get().items);

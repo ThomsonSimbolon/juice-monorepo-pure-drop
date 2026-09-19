@@ -81,6 +81,16 @@ export default function ProfileScreen() {
 
           <View style={styles.rowDivider} />
 
+          <TouchableOpacity style={styles.menuRow} onPress={() => router.push('/subscriptions')}>
+            <View style={styles.menuLeft}>
+              <Leaf size={18} color="#5EAA2B" />
+              <Text style={styles.menuTitle}>My Cleanse & Smoothie Subscriptions</Text>
+            </View>
+            <ChevronRight size={18} color="#94A3B8" />
+          </TouchableOpacity>
+
+          <View style={styles.rowDivider} />
+
           <TouchableOpacity style={styles.menuRow}>
             <View style={styles.menuLeft}>
               <Bell size={18} color="#5EAA2B" />

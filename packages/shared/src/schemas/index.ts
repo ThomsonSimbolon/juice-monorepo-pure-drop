@@ -15,7 +15,7 @@ export const createOrderSchema = z.object({
   userId: z.string().optional(),
   deliveryAddress: z.string().min(5, 'Delivery address is required'),
   deliveryType: z.enum(['asap', 'scheduled']).default('asap'),
-  paymentMethod: z.enum(['visa', 'paypal', 'apple_pay', 'qris']).default('visa'),
+  paymentMethod: z.enum(['visa', 'mastercard', 'paypal', 'apple_pay', 'qris']).default('visa'),
   promoCode: z.string().optional(),
   items: z.array(
     z.object({
@@ -28,9 +28,35 @@ export const createOrderSchema = z.object({
 });
 
 export const updateOrderStatusSchema = z.object({
-  status: z.enum(['pending', 'blending', 'out_for_delivery', 'delivered', 'cancelled']),
-  estimatedDeliveryTime: z.string().optional()
+  status: z.enum([
+    'pending',
+    'paid',
+    'blending',
+    'ready_for_dispatch',
+    'out_for_delivery',
+    'delivered',
+    'cancelled'
+  ]),
+  estimatedDeliveryTime: z.string().optional(),
+  courierId: z.string().optional(),
+  adminOverride: z.boolean().optional()
+});
+
+export const claimOrderSchema = z.object({
+  courierId: z.string().min(1, 'Courier ID is required')
+});
+
+export const cancelOrderSchema = z.object({
+  reason: z.string().optional(),
+  adminOverride: z.boolean().optional().default(false)
+});
+
+export const toggleStockSchema = z.object({
+  isActive: z.boolean()
 });
 
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
+export type ClaimOrderInput = z.infer<typeof claimOrderSchema>;
+export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
+export type ToggleStockInput = z.infer<typeof toggleStockSchema>;

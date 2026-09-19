@@ -1,4 +1,4 @@
-export type Role = 'customer' | 'admin' | 'operator';
+export type Role = 'customer' | 'operator' | 'courier' | 'admin';
 
 export interface UserProfile {
   id: string;
@@ -28,6 +28,7 @@ export interface ProductSize {
   sizeName: string; // '12 oz' | '16 oz' | '20 oz'
   price: number;
   isDefault: boolean;
+  isAvailable?: boolean;
 }
 
 export interface Product {
@@ -60,10 +61,18 @@ export interface CleansePlan {
   isActive: boolean;
 }
 
-export type OrderStatus = 'pending' | 'blending' | 'out_for_delivery' | 'delivered' | 'cancelled';
+export type OrderStatus =
+  | 'pending'
+  | 'paid'
+  | 'blending'
+  | 'ready_for_dispatch'
+  | 'out_for_delivery'
+  | 'delivered'
+  | 'cancelled';
+
 export type DeliveryType = 'asap' | 'scheduled';
-export type PaymentMethod = 'visa' | 'paypal' | 'apple_pay' | 'qris';
-export type PaymentStatus = 'pending' | 'paid' | 'failed';
+export type PaymentMethod = 'visa' | 'mastercard' | 'paypal' | 'apple_pay' | 'qris';
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
 export interface OrderItem {
   id: string;
@@ -80,7 +89,10 @@ export interface Order {
   id: string;
   userId: string;
   user?: UserProfile | null;
+  courierId?: string | null;
+  courier?: UserProfile | null;
   orderNumber: string;
+  paymentReference?: string | null;
   subtotal: number;
   deliveryFee: number;
   discount: number;
@@ -109,6 +121,14 @@ export interface Subscription {
   renewalDay: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface RewardLog {
+  id: string;
+  userId: string;
+  pointsDelta: number;
+  reason: string;
+  createdAt: string;
 }
 
 export interface CartItem {

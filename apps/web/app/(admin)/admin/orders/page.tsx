@@ -136,8 +136,12 @@ export default function AdminOrdersPage() {
     switch (status) {
       case 'pending':
         return 'bg-amber-100 text-amber-800 border-amber-200';
+      case 'paid':
+        return 'bg-emerald-100 text-emerald-800 border-emerald-200';
       case 'blending':
         return 'bg-blue-100 text-blue-800 border-blue-200';
+      case 'ready_for_dispatch':
+        return 'bg-cyan-100 text-cyan-800 border-cyan-200';
       case 'out_for_delivery':
         return 'bg-purple-100 text-purple-800 border-purple-200';
       case 'delivered':
@@ -177,7 +181,7 @@ export default function AdminOrdersPage() {
       {/* Filter & Search Bar */}
       <div className="bg-white rounded-3xl p-5 border border-[#EAEDFF] shadow-botanical-sm mb-8 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 no-scrollbar">
-          {['all', 'pending', 'blending', 'out_for_delivery', 'delivered'].map((st) => (
+          {['all', 'pending', 'paid', 'blending', 'ready_for_dispatch', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
             <button
               key={st}
               onClick={() => setFilterStatus(st)}
@@ -271,7 +275,9 @@ export default function AdminOrdersPage() {
                       className="bg-[#F8FAF5] border border-[#EAEDFF] rounded-xl px-3 py-1.5 text-xs font-semibold text-[#131B2E] focus:outline-none focus:ring-2 focus:ring-[#5EAA2B]/30 cursor-pointer"
                     >
                       <option value="pending">Pending</option>
+                      <option value="paid">Paid</option>
                       <option value="blending">Blending</option>
+                      <option value="ready_for_dispatch">Ready for Dispatch</option>
                       <option value="out_for_delivery">Out for Delivery</option>
                       <option value="delivered">Delivered</option>
                       <option value="cancelled">Cancelled</option>

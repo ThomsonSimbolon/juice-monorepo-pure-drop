@@ -7,7 +7,8 @@ import {
   ScrollView,
   SafeAreaView
 } from 'react-native';
-import { Sparkles, QrCode, Smartphone, RefreshCw, UserPlus, Gift, Calendar, CheckCircle2 } from 'lucide-react-native';
+import { Sparkles, QrCode, Smartphone, RefreshCw, UserPlus, Gift, Calendar, CheckCircle2, ArrowRight } from 'lucide-react-native';
+import { router } from 'expo-router';
 
 export default function RewardsScreen() {
   const [activeTab, setActiveTab] = useState<'points' | 'subscriptions'>('points');
@@ -129,12 +130,12 @@ export default function RewardsScreen() {
                 <View style={styles.voucherLeft}>
                   <Gift size={20} color="#5EAA2B" />
                   <View>
-                    <Text style={styles.voucherTitle}>$5 Off Any Cleanse</Text>
-                    <Text style={styles.voucherCost}>Cost: 200 Points</Text>
+                    <Text style={styles.voucherTitle}>$5.00 Off Instant Coupon</Text>
+                    <Text style={styles.voucherCost}>Cost: 500 Points (Need 180 pts)</Text>
                   </View>
                 </View>
-                <TouchableOpacity style={styles.redeemBtn}>
-                  <Text style={styles.redeemBtnText}>Redeem</Text>
+                <TouchableOpacity style={[styles.redeemBtn, { opacity: 0.5 }]} disabled>
+                  <Text style={styles.redeemBtnText}>500 Pts</Text>
                 </TouchableOpacity>
               </View>
 
@@ -142,12 +143,12 @@ export default function RewardsScreen() {
                 <View style={styles.voucherLeft}>
                   <Gift size={20} color="#5EAA2B" />
                   <View>
-                    <Text style={styles.voucherTitle}>Free 16 oz Cold-Pressed Juice</Text>
-                    <Text style={styles.voucherCost}>Cost: 350 Points (Need 30 pts)</Text>
+                    <Text style={styles.voucherTitle}>Free 16 oz Smoothie Voucher</Text>
+                    <Text style={styles.voucherCost}>Cost: 750 Points (Regular 16 oz)</Text>
                   </View>
                 </View>
                 <TouchableOpacity style={[styles.redeemBtn, { opacity: 0.5 }]} disabled>
-                  <Text style={styles.redeemBtnText}>Locked</Text>
+                  <Text style={styles.redeemBtnText}>750 Pts</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -182,10 +183,10 @@ export default function RewardsScreen() {
 
               <TouchableOpacity
                 style={styles.subCtaBtn}
-                onPress={() => setSubscribed(!subscribed)}
+                onPress={() => router.push('/subscriptions')}
               >
                 <Text style={styles.subCtaText}>
-                  {subscribed ? 'Manage Active Subscription' : 'Join Weekly Smoothie Club'}
+                  Open Full Subscription Builder
                 </Text>
               </TouchableOpacity>
             </View>

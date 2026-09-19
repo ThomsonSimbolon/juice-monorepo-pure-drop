@@ -15,7 +15,9 @@ import {
 } from 'lucide-react';
 
 export default function OrdersTrackingPage() {
-  const [status, setStatus] = useState<'blending' | 'out_for_delivery' | 'delivered'>('blending');
+  const [status, setStatus] = useState<
+    'paid' | 'blending' | 'ready_for_dispatch' | 'out_for_delivery' | 'delivered'
+  >('blending');
   const [showProofModal, setShowProofModal] = useState(false);
 
   return (
@@ -53,8 +55,16 @@ export default function OrdersTrackingPage() {
         </div>
 
         {/* Demo Dispatch Status Buttons */}
-        <div className="flex items-center gap-2 bg-white p-1.5 rounded-full border border-[#EAEDFF] shadow-sm">
-          <span className="text-[11px] font-bold text-[#64748B] px-2">Simulate:</span>
+        <div className="flex flex-wrap items-center gap-2 bg-white p-1.5 rounded-full border border-[#EAEDFF] shadow-sm">
+          <span className="text-[11px] font-bold text-[#64748B] px-2">Lifecycle:</span>
+          <button
+            onClick={() => setStatus('paid')}
+            className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+              status === 'paid' ? 'bg-[#5EAA2B] text-white' : 'text-[#54634E] hover:bg-[#F2F9ED]'
+            }`}
+          >
+            Paid
+          </button>
           <button
             onClick={() => setStatus('blending')}
             className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
@@ -62,6 +72,14 @@ export default function OrdersTrackingPage() {
             }`}
           >
             Blending
+          </button>
+          <button
+            onClick={() => setStatus('ready_for_dispatch')}
+            className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
+              status === 'ready_for_dispatch' ? 'bg-[#5EAA2B] text-white' : 'text-[#54634E] hover:bg-[#F2F9ED]'
+            }`}
+          >
+            Packed & Ready
           </button>
           <button
             onClick={() => setStatus('out_for_delivery')}
@@ -93,7 +111,11 @@ export default function OrdersTrackingPage() {
                   Estimated Arrival
                 </span>
                 <h3 className="text-3xl font-extrabold text-[#306C00] mt-1">
-                  {status === 'delivered' ? 'Delivered!' : '18 - 24 Minutes'}
+                  {status === 'delivered'
+                    ? 'Delivered!'
+                    : status === 'paid'
+                    ? 'Order Confirmed'
+                    : '18 - 24 Minutes'}
                 </h3>
               </div>
               <div className="bg-[#F2F9ED] px-4 py-2 rounded-2xl text-xs text-[#163800] font-semibold flex items-center gap-2">
@@ -103,11 +125,21 @@ export default function OrdersTrackingPage() {
             </div>
 
             {/* Stepper */}
-            <div className="grid grid-cols-4 gap-2 pt-4">
+            <div className="grid grid-cols-5 gap-2 pt-4">
               {[
                 { label: 'Confirmed', done: true },
-                { label: 'Cold-Pressed', done: true },
-                { label: 'Out for Delivery', done: status !== 'blending' },
+                { label: 'Blending', done: status !== 'paid' },
+                {
+                  label: 'Packed & Ready',
+                  done:
+                    status === 'ready_for_dispatch' ||
+                    status === 'out_for_delivery' ||
+                    status === 'delivered'
+                },
+                {
+                  label: 'On Route',
+                  done: status === 'out_for_delivery' || status === 'delivered'
+                },
                 { label: 'Delivered', done: status === 'delivered' }
               ].map((step, idx) => (
                 <div key={idx} className="space-y-2">
@@ -117,7 +149,7 @@ export default function OrdersTrackingPage() {
                     }`}
                   />
                   <span
-                    className={`block text-xs font-bold ${
+                    className={`block text-[11px] font-bold ${
                       step.done ? 'text-[#131B2E]' : 'text-[#94A3B8]'
                     }`}
                   >

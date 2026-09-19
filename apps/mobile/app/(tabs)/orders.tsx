@@ -18,7 +18,9 @@ import {
 } from 'lucide-react-native';
 
 export default function OrdersScreen() {
-  const [orderStatus, setOrderStatus] = useState<'blending' | 'out_for_delivery' | 'delivered'>('blending');
+  const [orderStatus, setOrderStatus] = useState<
+    'paid' | 'blending' | 'ready_for_dispatch' | 'out_for_delivery' | 'delivered'
+  >('blending');
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -41,8 +43,12 @@ export default function OrdersScreen() {
             </View>
             <View style={styles.statusPill}>
               <Text style={styles.statusPillText}>
-                {orderStatus === 'blending'
+                {orderStatus === 'paid'
+                  ? 'Confirmed'
+                  : orderStatus === 'blending'
                   ? 'Blending Fresh'
+                  : orderStatus === 'ready_for_dispatch'
+                  ? 'Packed & Ready'
                   : orderStatus === 'out_for_delivery'
                   ? 'Out for Delivery'
                   : 'Delivered'}
@@ -54,8 +60,18 @@ export default function OrdersScreen() {
           <View style={styles.stepperRow}>
             {[
               { label: 'Confirmed', done: true },
-              { label: 'Blending', done: true },
-              { label: 'On Route', done: orderStatus !== 'blending' },
+              { label: 'Blending', done: orderStatus !== 'paid' },
+              {
+                label: 'Packed',
+                done:
+                  orderStatus === 'ready_for_dispatch' ||
+                  orderStatus === 'out_for_delivery' ||
+                  orderStatus === 'delivered'
+              },
+              {
+                label: 'On Route',
+                done: orderStatus === 'out_for_delivery' || orderStatus === 'delivered'
+              },
               { label: 'Delivered', done: orderStatus === 'delivered' }
             ].map((step, idx) => (
               <View key={idx} style={styles.stepItem}>
@@ -150,25 +166,37 @@ export default function OrdersScreen() {
 
         {/* Status Toggle simulator for user demo */}
         <View style={styles.demoControlBox}>
-          <Text style={styles.demoControlLabel}>DEMO COURIER DISPATCH TESTER:</Text>
+          <Text style={styles.demoControlLabel}>LIFECYCLE TESTER:</Text>
           <View style={styles.demoButtonsRow}>
+            <TouchableOpacity
+              style={[styles.demoBtn, orderStatus === 'paid' && styles.demoBtnActive]}
+              onPress={() => setOrderStatus('paid')}
+            >
+              <Text style={styles.demoBtnText}>Paid</Text>
+            </TouchableOpacity>
             <TouchableOpacity
               style={[styles.demoBtn, orderStatus === 'blending' && styles.demoBtnActive]}
               onPress={() => setOrderStatus('blending')}
             >
-              <Text style={styles.demoBtnText}>Blending</Text>
+              <Text style={styles.demoBtnText}>Blend</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.demoBtn, orderStatus === 'ready_for_dispatch' && styles.demoBtnActive]}
+              onPress={() => setOrderStatus('ready_for_dispatch')}
+            >
+              <Text style={styles.demoBtnText}>Ready</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.demoBtn, orderStatus === 'out_for_delivery' && styles.demoBtnActive]}
               onPress={() => setOrderStatus('out_for_delivery')}
             >
-              <Text style={styles.demoBtnText}>On Route</Text>
+              <Text style={styles.demoBtnText}>Route</Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={[styles.demoBtn, orderStatus === 'delivered' && styles.demoBtnActive]}
               onPress={() => setOrderStatus('delivered')}
             >
-              <Text style={styles.demoBtnText}>Delivered</Text>
+              <Text style={styles.demoBtnText}>Done</Text>
             </TouchableOpacity>
           </View>
         </View>

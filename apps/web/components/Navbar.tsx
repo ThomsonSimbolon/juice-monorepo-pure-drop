@@ -2,9 +2,8 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { ShoppingBag, Sparkles, User, ShieldCheck } from 'lucide-react';
+import { ShoppingBag, Sparkles, ChefHat, Bike, ShieldCheck, Layers } from 'lucide-react';
 import { useCartStore } from '@juice/store';
 
 export default function Navbar() {
@@ -15,8 +14,13 @@ export default function Navbar() {
     { href: '/', label: 'Home' },
     { href: '/menu', label: 'Menu' },
     { href: '/cleanse', label: 'Cleanse Plans' },
-    { href: '/orders', label: 'Track Order' },
-    { href: '/admin/orders', label: 'Admin Portal', badge: 'Operator' }
+    { href: '/orders', label: 'Track Order' }
+  ];
+
+  const rolePortals = [
+    { href: '/operator', label: 'KDS', icon: ChefHat, badge: 'Kitchen' },
+    { href: '/courier', label: 'Courier', icon: Bike, badge: 'Dispatch' },
+    { href: '/admin', label: 'Admin', icon: ShieldCheck, badge: 'Owner' }
   ];
 
   return (
@@ -40,23 +44,18 @@ export default function Navbar() {
         </Link>
 
         {/* Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-6">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
               <Link
                 key={link.href}
                 href={link.href}
-                className={`text-sm font-semibold transition-colors relative py-1 flex items-center gap-1.5 ${
+                className={`text-xs font-bold transition-colors relative py-1 flex items-center gap-1.5 ${
                   isActive ? 'text-[#306C00]' : 'text-[#54634E] hover:text-[#306C00]'
                 }`}
               >
                 <span>{link.label}</span>
-                {link.badge && (
-                  <span className="text-[10px] font-bold bg-[#E1F2D7] text-[#306C00] px-2 py-0.5 rounded-full">
-                    {link.badge}
-                  </span>
-                )}
                 {isActive && (
                   <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#5EAA2B] rounded-full" />
                 )}
@@ -65,11 +64,33 @@ export default function Navbar() {
           })}
         </nav>
 
+        {/* Multi-Role Quick Portals */}
+        <div className="hidden md:flex items-center gap-1.5 bg-[#F8FAF5] p-1 rounded-full border border-[#EAEDFF]">
+          {rolePortals.map((portal) => {
+            const Icon = portal.icon;
+            const isActive = pathname === portal.href || pathname.startsWith(portal.href + '/');
+            return (
+              <Link
+                key={portal.href}
+                href={portal.href}
+                className={`px-3 py-1.5 rounded-full text-[11px] font-extrabold flex items-center gap-1.5 transition-all ${
+                  isActive
+                    ? 'bg-[#5EAA2B] text-white shadow-sm'
+                    : 'text-[#54634E] hover:bg-[#E1F2D7] hover:text-[#306C00]'
+                }`}
+              >
+                <Icon size={12} />
+                <span>{portal.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+
         {/* User & Cart Actions */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           {/* Loyalty Badge */}
-          <div className="hidden sm:flex items-center gap-1.5 bg-[#E1F2D7] px-3.5 py-1.5 rounded-full border border-[#D7E8CD]">
-            <Sparkles size={14} className="text-[#306C00]" />
+          <div className="hidden sm:flex items-center gap-1.5 bg-[#E1F2D7] px-3 py-1 rounded-full border border-[#D7E8CD]">
+            <Sparkles size={13} className="text-[#306C00]" />
             <span className="text-xs font-bold text-[#163800]">320 Pts</span>
           </div>
 
@@ -78,19 +99,19 @@ export default function Navbar() {
             <img
               src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYSTwcFIlua6BJT8nVXIY4wkYM0a9dyKRm4NhJWbCDoA-8PcaqqKpk7MrgJRzbneIb3Oa5Pn8FhNi9tCq03gXAYP0YY5a7HbRrVsJzkdYWMqwEybVbmBRFUAZBMyjLzWaq5-gyh2xTApUOr9X9k_lxYNRO5MF7a-Nl3o8JfChkm25Rwp_373UCNw6TIf_tIFfHRABMl41uT5KNiZpEUWlPIaM9nvpLtuzWPicTJWI0Qjf6Qppjuwjv"
               alt="Emma Watson"
-              className="w-9 h-9 rounded-full object-cover ring-2 ring-[#E1F2D7]"
+              className="w-8 h-8 rounded-full object-cover ring-2 ring-[#E1F2D7]"
             />
-            <span className="hidden lg:inline text-xs font-bold text-[#131B2E]">Emma W.</span>
+            <span className="hidden xl:inline text-xs font-bold text-[#131B2E]">Emma W.</span>
           </div>
 
           {/* Cart Icon */}
           <Link
             href="/cart"
-            className="relative p-2.5 rounded-full bg-[#F8FAF5] hover:bg-[#E1F2D7] text-[#131B2E] transition-all border border-[#EAEDFF]"
+            className="relative p-2 rounded-full bg-[#F8FAF5] hover:bg-[#E1F2D7] text-[#131B2E] transition-all border border-[#EAEDFF]"
           >
-            <ShoppingBag size={20} />
+            <ShoppingBag size={18} />
             {itemCount > 0 && (
-              <span className="absolute -top-1 -right-1 bg-[#5EAA2B] text-white text-[10px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-sm">
+              <span className="absolute -top-1 -right-1 bg-[#5EAA2B] text-white text-[10px] font-extrabold w-4 h-4 rounded-full flex items-center justify-center shadow-sm">
                 {itemCount}
               </span>
             )}

@@ -31,12 +31,12 @@ export default function Footer() {
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-[#131B2E] uppercase tracking-wider mb-4">Wellness Club</h4>
+            <h4 className="text-sm font-bold text-[#131B2E] uppercase tracking-wider mb-4">Multi-Role Portals</h4>
             <ul className="space-y-2.5 text-sm text-[#64748B]">
-              <li><Link href="/cleanse" className="hover:text-[#306C00]">Weekly Subscription (-10%)</Link></li>
-              <li><Link href="/orders" className="hover:text-[#306C00]">Live Courier Tracking</Link></li>
-              <li><Link href="/admin/orders" className="hover:text-[#306C00]">Store Dispatch Portal</Link></li>
-              <li><span className="text-[#5EAA2B] font-medium">Earn 10 Pts per $1 Spent</span></li>
+              <li><Link href="/operator" className="hover:text-[#306C00]">Kitchen Display System (KDS)</Link></li>
+              <li><Link href="/courier" className="hover:text-[#306C00]">Courier Dispatch Portal</Link></li>
+              <li><Link href="/admin" className="hover:text-[#306C00]">Super Admin Dashboard</Link></li>
+              <li><Link href="/orders" className="hover:text-[#306C00]">Customer Live Tracking</Link></li>
             </ul>
           </div>
 

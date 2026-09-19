@@ -22,7 +22,7 @@ import {
   Zap,
   Calendar
 } from 'lucide-react-native';
-import { MOCK_PRODUCTS, formatCurrency } from '@juice/shared';
+import { MOCK_PRODUCTS, formatCurrency, HERO_BOTTLE_TRANSPARENT_URI, LOGO_TRANSPARENT_URI } from '@juice/shared';
 import { useCartStore } from '@juice/store';
 
 export default function HomeScreen() {
@@ -59,9 +59,7 @@ export default function HomeScreen() {
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
           <Image
-            source={{
-              uri: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCqfN-r5AjCfEaBRkGLooYtobk-RtBVYo6-GAMl0bsLwvd3fCwXURqgKmEHz_6hZt78UUeA1ffc7VKNH68Ar-5b5GJ5Y6p0vDW5hXU2xfAD5R_etR2StdzEhr8gjELTCvse7XAJCYicKECX72Ulp1aERCUXNwLVHNNmKJDJ73FXrc2ck5Tlx1SWpJTngbx4bgCJTAsiQSSbMIqANFOTUWKfSxaqJqZ8o5TssJ5AovUHJDmj6IPD7ztr'
-            }}
+            source={{ uri: LOGO_TRANSPARENT_URI }}
             style={styles.logoImg}
             resizeMode="contain"
           />
@@ -140,13 +138,13 @@ export default function HomeScreen() {
               <ArrowRight size={16} color="#306C00" />
             </TouchableOpacity>
           </View>
-          <Image
-            source={{
-              uri: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDkj9nNdOF0vLYtXGP5IvKycChkSllkEtD0gAGwrnDecj6cAGPwGDvcZASsPr9MqxBywO9ep35_iFVt8WX9YxWGUES5YSaF0AibKk2mOnvMuhjQVr3ukFAJGRcW4azIarupBIDllKBCjq_L0hO2qYPtbhnlrzv3JhFc5yckgx1obFdIpWG1-5a3PM5qOhAjWf27S_itjVb1f0Wegx8FWBNEfUIrgVNfPFJHWrYPS7qJ_wdXKgcalvkz'
-            }}
-            style={styles.heroBottleImg}
-            resizeMode="contain"
-          />
+          <View style={styles.heroBottleWrapper}>
+            <Image
+              source={{ uri: HERO_BOTTLE_TRANSPARENT_URI }}
+              style={styles.heroBottleImg}
+              resizeMode="contain"
+            />
+          </View>
         </View>
 
         {/* Cleanse Shortcut Card */}
@@ -491,9 +489,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700'
   },
+  heroBottleWrapper: {
+    width: 105,
+    height: 125,
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0
+  },
   heroBottleImg: {
-    width: 100,
-    height: 120
+    width: 105,
+    height: 125
   },
   cleanseShortcut: {
     backgroundColor: '#FFFFFF',

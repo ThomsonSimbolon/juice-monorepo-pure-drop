@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView, SafeAreaView } from 'react-native';
 import { router } from 'expo-router';
 import { ArrowRight, LogIn, Leaf, Star, ShieldCheck } from 'lucide-react-native';
+import { LOGO_TRANSPARENT_URI } from '@juice/shared';
 
 export default function OnboardingScreen() {
   return (
@@ -11,9 +12,7 @@ export default function OnboardingScreen() {
         <View style={styles.header}>
           <View style={styles.logoRow}>
             <Image
-              source={{
-                uri: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCqfN-r5AjCfEaBRkGLooYtobk-RtBVYo6-GAMl0bsLwvd3fCwXURqgKmEHz_6hZt78UUeA1ffc7VKNH68Ar-5b5GJ5Y6p0vDW5hXU2xfAD5R_etR2StdzEhr8gjELTCvse7XAJCYicKECX72Ulp1aERCUXNwLVHNNmKJDJ73FXrc2ck5Tlx1SWpJTngbx4bgCJTAsiQSSbMIqANFOTUWKfSxaqJqZ8o5TssJ5AovUHJDmj6IPD7ztr'
-              }}
+              source={{ uri: LOGO_TRANSPARENT_URI }}
               style={styles.logoIcon}
               resizeMode="contain"
             />

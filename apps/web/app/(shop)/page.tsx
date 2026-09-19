@@ -98,9 +98,9 @@ export default function HomePage() {
         </div>
 
         {/* Hero Product Bottle Visual */}
-        <div className="hidden md:block absolute right-12 bottom-0 w-80 h-96">
+        <div className="absolute -right-4 -bottom-6 w-44 h-56 opacity-40 sm:opacity-75 sm:w-64 sm:h-72 md:opacity-100 md:w-80 md:h-96 md:right-12 md:bottom-0 pointer-events-none">
           <img
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDkj9nNdOF0vLYtXGP5IvKycChkSllkEtD0gAGwrnDecj6cAGPwGDvcZASsPr9MqxBywO9ep35_iFVt8WX9YxWGUES5YSaF0AibKk2mOnvMuhjQVr3ukFAJGRcW4azIarupBIDllKBCjq_L0hO2qYPtbhnlrzv3JhFc5yckgx1obFdIpWG1-5a3PM5qOhAjWf27S_itjVb1f0Wegx8FWBNEfUIrgVNfPFJHWrYPS7qJ_wdXKgcalvkz"
+            src="/images/hero-bottle-transparent.png"
             alt="Cold pressed juice bottle"
             className="w-full h-full object-contain filter drop-shadow-2xl scale-110"
           />

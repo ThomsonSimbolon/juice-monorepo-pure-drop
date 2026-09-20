@@ -99,9 +99,9 @@ async function main() {
       calories: '110 kcal',
       tags: ['Cold-Pressed', '100% Organic', 'Raw', 'Detox'],
       sizes: [
-        { id: 'size_gv_12', sizeName: '12 oz', price: 5.50, isDefault: false },
-        { id: 'size_gv_16', sizeName: '16 oz', price: 6.50, isDefault: true },
-        { id: 'size_gv_20', sizeName: '20 oz', price: 7.50, isDefault: false }
+        { id: 'size_gv_12', sizeName: '12 oz', price: 35000, isDefault: false },
+        { id: 'size_gv_16', sizeName: '16 oz', price: 45000, isDefault: true },
+        { id: 'size_gv_20', sizeName: '20 oz', price: 55000, isDefault: false }
       ]
     },
     {
@@ -115,9 +115,9 @@ async function main() {
       calories: '280 kcal',
       tags: ['High Protein', 'Antioxidant', 'Dairy-Free'],
       sizes: [
-        { id: 'size_ap_12', sizeName: '12 oz', price: 6.50, isDefault: false },
-        { id: 'size_ap_16', sizeName: '16 oz', price: 7.50, isDefault: true },
-        { id: 'size_ap_20', sizeName: '20 oz', price: 8.50, isDefault: false }
+        { id: 'size_ap_12', sizeName: '12 oz', price: 45000, isDefault: false },
+        { id: 'size_ap_16', sizeName: '16 oz', price: 55000, isDefault: true },
+        { id: 'size_ap_20', sizeName: '20 oz', price: 65000, isDefault: false }
       ]
     },
     {
@@ -131,9 +131,9 @@ async function main() {
       calories: '135 kcal',
       tags: ['Immunity', 'Cold-Pressed', 'Raw Roots'],
       sizes: [
-        { id: 'size_gg_12', sizeName: '12 oz', price: 5.75, isDefault: false },
-        { id: 'size_gg_16', sizeName: '16 oz', price: 6.75, isDefault: true },
-        { id: 'size_gg_20', sizeName: '20 oz', price: 7.75, isDefault: false }
+        { id: 'size_gg_12', sizeName: '12 oz', price: 38000, isDefault: false },
+        { id: 'size_gg_16', sizeName: '16 oz', price: 48000, isDefault: true },
+        { id: 'size_gg_20', sizeName: '20 oz', price: 58000, isDefault: false }
       ]
     },
     {
@@ -147,9 +147,9 @@ async function main() {
       calories: '160 kcal',
       tags: ['Hydration', 'Refresher', 'Electrolytes'],
       sizes: [
-        { id: 'size_bh_12', sizeName: '12 oz', price: 6.00, isDefault: false },
-        { id: 'size_bh_16', sizeName: '16 oz', price: 7.00, isDefault: true },
-        { id: 'size_bh_20', sizeName: '20 oz', price: 8.00, isDefault: false }
+        { id: 'size_bh_12', sizeName: '12 oz', price: 40000, isDefault: false },
+        { id: 'size_bh_16', sizeName: '16 oz', price: 50000, isDefault: true },
+        { id: 'size_bh_20', sizeName: '20 oz', price: 60000, isDefault: false }
       ]
     },
     {
@@ -163,9 +163,9 @@ async function main() {
       calories: '210 kcal',
       tags: ['Tropical', 'Vitamins A & C', 'Vegan'],
       sizes: [
-        { id: 'size_dp_12', sizeName: '12 oz', price: 6.50, isDefault: false },
-        { id: 'size_dp_16', sizeName: '16 oz', price: 7.50, isDefault: true },
-        { id: 'size_dp_20', sizeName: '20 oz', price: 8.50, isDefault: false }
+        { id: 'size_dp_12', sizeName: '12 oz', price: 45000, isDefault: false },
+        { id: 'size_dp_16', sizeName: '16 oz', price: 55000, isDefault: true },
+        { id: 'size_dp_20', sizeName: '20 oz', price: 65000, isDefault: false }
       ]
     },
     {
@@ -179,8 +179,8 @@ async function main() {
       calories: '35 kcal',
       tags: ['Immunity', 'High Potency', 'Pure Cold-Pressed'],
       sizes: [
-        { id: 'size_gs_2', sizeName: '2 oz', price: 3.50, isDefault: true },
-        { id: 'size_gs_4', sizeName: '4 oz', price: 5.50, isDefault: false }
+        { id: 'size_gs_2', sizeName: '2 oz', price: 25000, isDefault: true },
+        { id: 'size_gs_4', sizeName: '4 oz', price: 35000, isDefault: false }
       ]
     }
   ];
@@ -240,7 +240,7 @@ async function main() {
       title: '1 Day Reset Cleanse',
       durationDays: 1,
       bottleCount: 6,
-      price: 49.00,
+      price: 299000,
       tagline: 'Weekend digestive reboot and metabolic kickstart.',
       isPopular: false,
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAbXEmSRkqfJE01gxXGp3IkKjiCtjrwNbcMSIjc8wOOM1jGZnGPInkQ2-GlYj5y97To2VcQmnfAUhPjJFz6QwKO2f844yQ-1vH9Y3N3G09JUCeJNKnLJGXEdnnDiYK9w2FrgWOys-_P-hK9rPE0RJbUN8kyGVnMK_oGKXuHJgiEGwfKG8y1skUDp558J92vK1lmnRPO_wwFF4RqW_0TzI-ogptyn_9HNiuPwMNEEaTQynD9M8AmyGNc'
@@ -250,7 +250,7 @@ async function main() {
       title: '3 Day Deep Glow Cleanse',
       durationDays: 3,
       bottleCount: 18,
-      price: 129.00,
+      price: 799000,
       tagline: 'Deep cellular detox, relieves bloat and restores radiant skin glow.',
       isPopular: true,
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDkj9nNdOF0vLYtXGP5IvKycChkSllkEtD0gAGwrnDecj6cAGPwGDvcZASsPr9MqxBywO9ep35_iFVt8WX9YxWGUES5YSaF0AibKk2mOnvMuhjQVr3ukFAJGRcW4azIarupBIDllKBCjq_L0hO2qYPtbhnlrzv3JhFc5yckgx1obFdIpWG1-5a3PM5qOhAjWf27S_itjVb1f0Wegx8FWBNEfUIrgVNfPFJHWrYPS7qJ_wdXKgcalvkz'
@@ -260,7 +260,7 @@ async function main() {
       title: '5 Day Total Rejuvenation',
       durationDays: 5,
       bottleCount: 30,
-      price: 199.00,
+      price: 1299000,
       tagline: 'Complete biological cleanse, mental clarity, and deep gut restoration.',
       isPopular: false,
       imageUrl: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBJrugQcYg_RnO-nQrKN61sNw0xX4D3-FTaYbETTkMUfcZZZxaZCak9Tud9bXlKfIQbjQPD7ar1_IBJiZGnntvmA3rvyrfFb5QI1PD4XWdAiG2cF84OB2q9NcrQzaTAy8UxREom-lDp4_lf0r8y5kc3peYt8cQp7-icgSCuevjanW0ZWaycuiaqPEOSDEuXHseS35g4Wi56iNETHNoAgYXiITa-XIoHaDgKl8ORPVbaCR0k2vBQpxI1'
@@ -287,13 +287,13 @@ async function main() {
         userId: user.id,
         courierId: courier.id,
         orderNumber,
-        subtotal: 13.00,
-        deliveryFee: 2.50,
-        discount: 0.00,
-        totalAmount: 15.50,
-        deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
+        subtotal: 90000,
+        deliveryFee: 10000,
+        discount: 0,
+        totalAmount: 100000,
+        deliveryAddress: 'Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan',
         deliveryType: DeliveryType.asap,
-        paymentMethod: PaymentMethod.apple_pay,
+        paymentMethod: PaymentMethod.qris,
         paymentStatus: PaymentStatus.paid,
         status: OrderStatus.blending,
         estimatedDeliveryTime: '20-30 min',
@@ -304,8 +304,8 @@ async function main() {
               productId: 'prod_green_vitality',
               sizeName: '16 oz',
               quantity: 2,
-              unitPrice: 6.50,
-              totalPrice: 13.00
+              unitPrice: 45000,
+              totalPrice: 90000
             }
           ]
         }
@@ -320,13 +320,13 @@ async function main() {
       {
         id: 'rew_log_1',
         userId: user.id,
-        pointsDelta: 155,
-        reason: 'Order #JS-8821 Earn ($1 = 10 Pts)'
+        pointsDelta: 100,
+        reason: 'Order #JS-8821 Earn (Rp 1.000 = 1 Poin)'
       },
       {
         id: 'rew_log_2',
         userId: user.id,
-        pointsDelta: 165,
+        pointsDelta: 100,
         reason: 'Welcome Herbalist Bonus'
       }
     ],

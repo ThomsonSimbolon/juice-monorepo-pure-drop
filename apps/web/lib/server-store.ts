@@ -102,20 +102,20 @@ class ServerStore {
       {
         id: 'ord_8824',
         orderNumber: 'JS-8824',
-        paymentReference: 'ch_visa_98421b',
-        subtotal: 19.50,
-        deliveryFee: 2.50,
+        paymentReference: 'ch_qris_98421b',
+        subtotal: 145000,
+        deliveryFee: 10000,
         discount: 0,
-        totalAmount: 22.00,
-        deliveryAddress: '742 Evergreen Terrace, Beverly Hills, CA 90210',
+        totalAmount: 155000,
+        deliveryAddress: 'Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan',
         deliveryType: 'asap',
-        paymentMethod: 'visa',
+        paymentMethod: 'qris',
         paymentStatus: 'paid',
         status: 'paid',
         estimatedDeliveryTime: '20-30 min',
         createdAt: new Date(now - 75000).toISOString(),
         updatedAt: new Date(now - 75000).toISOString(),
-        user: { fullName: 'Emma J.', email: 'emma.wellness@example.com', phone: '+1 (555) 234-5678' },
+        user: { fullName: 'Emma J.', email: 'emma.wellness@example.com', phone: '+62 812-2345-6789' },
         items: [
           {
             id: 'item_1',
@@ -123,8 +123,8 @@ class ServerStore {
             productId: 'prod_golden_glow',
             sizeName: '16 oz',
             quantity: 2,
-            unitPrice: 6.50,
-            totalPrice: 13.00,
+            unitPrice: 45000,
+            totalPrice: 90000,
             product: { id: 'prod_golden_glow', name: 'Tropical Sun Juice' }
           },
           {
@@ -133,8 +133,8 @@ class ServerStore {
             productId: 'prod_acai_power',
             sizeName: '20 oz',
             quantity: 1,
-            unitPrice: 6.50,
-            totalPrice: 6.50,
+            unitPrice: 55000,
+            totalPrice: 55000,
             modifiers: ['Less Ice'],
             product: { id: 'prod_acai_power', name: 'Peanut Power Protein' }
           }
@@ -143,20 +143,20 @@ class ServerStore {
       {
         id: 'ord_8821',
         orderNumber: 'JS-8821',
-        paymentReference: 'ch_visa_88217f',
-        subtotal: 15.00,
-        deliveryFee: 2.50,
+        paymentReference: 'ch_qris_88217f',
+        subtotal: 95000,
+        deliveryFee: 10000,
         discount: 0,
-        totalAmount: 17.50,
-        deliveryAddress: '320 Wilshire Blvd, Los Angeles, CA',
+        totalAmount: 105000,
+        deliveryAddress: 'Jl. Sudirman Kav. 52-53, SCBD, Jakarta Selatan',
         deliveryType: 'asap',
-        paymentMethod: 'visa',
+        paymentMethod: 'qris',
         paymentStatus: 'paid',
         status: 'blending',
         estimatedDeliveryTime: '15-25 min',
         createdAt: new Date(now - 435000).toISOString(), // > 7 mins ago (Over SLA)
         updatedAt: new Date(now - 200000).toISOString(),
-        user: { fullName: 'David Kim', email: 'david@example.com', phone: '+1 (555) 345-6789' },
+        user: { fullName: 'David Kim', email: 'david@example.com', phone: '+62 813-3456-7890' },
         items: [
           {
             id: 'item_3',
@@ -164,8 +164,8 @@ class ServerStore {
             productId: 'prod_green_vitality',
             sizeName: '20 oz',
             quantity: 1,
-            unitPrice: 7.50,
-            totalPrice: 7.50,
+            unitPrice: 50000,
+            totalPrice: 50000,
             modifiers: ['Extra Ginger', 'No Ice'],
             product: { id: 'prod_green_vitality', name: 'Green Glow Detox' }
           },
@@ -175,8 +175,8 @@ class ServerStore {
             productId: 'prod_acai_power',
             sizeName: '16 oz',
             quantity: 1,
-            unitPrice: 7.50,
-            totalPrice: 7.50,
+            unitPrice: 45000,
+            totalPrice: 45000,
             product: { id: 'prod_acai_power', name: 'Berry Blast Antioxidant' }
           }
         ]
@@ -184,14 +184,14 @@ class ServerStore {
       {
         id: 'ord_8819',
         orderNumber: 'JS-8819',
-        paymentReference: 'ch_mc_198234',
-        subtotal: 15.00,
-        deliveryFee: 2.50,
+        paymentReference: 'ch_gopay_198234',
+        subtotal: 90000,
+        deliveryFee: 10000,
         discount: 0,
-        totalAmount: 17.50,
-        deliveryAddress: '502 Rodeo Drive, Beverly Hills, CA',
+        totalAmount: 100000,
+        deliveryAddress: 'Jl. Gunawarman No. 18, Jakarta Selatan',
         deliveryType: 'asap',
-        paymentMethod: 'mastercard',
+        paymentMethod: 'gopay',
         paymentStatus: 'paid',
         status: 'ready_for_dispatch',
         courierId: 'courier_budi_01',
@@ -200,7 +200,7 @@ class ServerStore {
         estimatedDeliveryTime: '10-15 min',
         createdAt: new Date(now - 200000).toISOString(),
         updatedAt: new Date(now - 60000).toISOString(),
-        user: { fullName: 'Jessica P.', email: 'jessica@example.com', phone: '+1 (555) 567-8901' },
+        user: { fullName: 'Jessica P.', email: 'jessica@example.com', phone: '+62 815-5678-9012' },
         items: [
           {
             id: 'item_5',
@@ -208,8 +208,8 @@ class ServerStore {
             productId: 'prod_acai_power',
             sizeName: '16 oz',
             quantity: 2,
-            unitPrice: 7.50,
-            totalPrice: 15.00,
+            unitPrice: 45000,
+            totalPrice: 90000,
             product: { id: 'prod_acai_power', name: 'Berry Blast Antioxidant' }
           }
         ]
@@ -224,7 +224,7 @@ class ServerStore {
         email: 'emma.wellness@example.com',
         planType: 'weekly',
         packTitle: 'Weekly Smoothie Club (6 Bottles)',
-        priceRate: 36.00,
+        priceRate: 240000,
         discountPercentage: 10,
         status: 'active',
         renewalDay: 'Monday',
@@ -237,7 +237,7 @@ class ServerStore {
         email: 'marcus.fit@example.com',
         planType: 'weekly',
         packTitle: 'Dawn Alkaline Green Detox',
-        priceRate: 42.00,
+        priceRate: 290000,
         discountPercentage: 10,
         status: 'active',
         renewalDay: 'Wednesday',
@@ -250,7 +250,7 @@ class ServerStore {
         email: 'liam@example.com',
         planType: 'monthly',
         packTitle: '30-Day Total Gut Reset Program',
-        priceRate: 159.00,
+        priceRate: 990000,
         discountPercentage: 15,
         status: 'paused',
         renewalDay: '1st of Month',
@@ -266,7 +266,7 @@ class ServerStore {
         code: 'PURERESET15',
         type: 'percentage',
         value: 15,
-        minSpend: 25.00,
+        minSpend: 100000,
         expiryDate: '2026-10-31',
         quota: 500,
         claimedCount: 242,
@@ -274,10 +274,10 @@ class ServerStore {
       },
       {
         id: 'c2',
-        code: 'DETOX5OFF',
+        code: 'DETOX25K',
         type: 'fixed',
-        value: 5,
-        minSpend: 30.00,
+        value: 25000,
+        minSpend: 150000,
         expiryDate: '2026-11-15',
         quota: 200,
         claimedCount: 88,
@@ -290,15 +290,15 @@ class ServerStore {
       {
         id: 'rl_1',
         customerName: 'Emma Watson',
-        pointsDelta: 220,
-        reason: 'Pemesanan #JS-8824 (+$22.00 GMV)',
+        pointsDelta: 155,
+        reason: 'Pemesanan #JS-8824 (+Rp 155.000 GMV)',
         createdAt: new Date(now - 75000).toISOString()
       },
       {
         id: 'rl_2',
         customerName: 'Alex Mercer',
-        pointsDelta: 1290,
-        reason: 'Pemesanan Paket Cleanse #JS-8823 (+$129.00)',
+        pointsDelta: 799,
+        reason: 'Pemesanan Paket Cleanse #JS-8823 (+Rp 799.000)',
         createdAt: new Date(now - 3600000).toISOString()
       }
     ];
@@ -323,21 +323,21 @@ class ServerStore {
   }): LiveOrder {
     const orderNumber = `JS-${Math.floor(1000 + Math.random() * 9000)}`;
     const subtotal = payload.items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
-    const deliveryFee = 2.50;
+    const deliveryFee = 10000;
     const totalAmount = subtotal + deliveryFee;
     const now = new Date().toISOString();
 
     const newOrder: LiveOrder = {
       id: `ord_${Date.now()}`,
       orderNumber,
-      paymentReference: `ch_${payload.paymentMethod || 'visa'}_${Math.random().toString(36).substring(2, 9)}`,
+      paymentReference: `ch_${payload.paymentMethod || 'qris'}_${Math.random().toString(36).substring(2, 9)}`,
       subtotal,
       deliveryFee,
       discount: 0,
       totalAmount,
       deliveryAddress: payload.deliveryAddress,
       deliveryType: payload.deliveryType || 'asap',
-      paymentMethod: payload.paymentMethod || 'visa',
+      paymentMethod: payload.paymentMethod || 'qris',
       paymentStatus: 'paid',
       status: 'paid', // Enters Kitchen KDS immediately as paid
       estimatedDeliveryTime: '20-30 min',
@@ -347,7 +347,7 @@ class ServerStore {
       user: {
         fullName: 'Emma Watson',
         email: 'emma.wellness@example.com',
-        phone: '+1 (555) 234-5678'
+        phone: '+62 812-2345-6789'
       },
       items: payload.items.map((i, idx) => ({
         id: `item_${Date.now()}_${idx}`,
@@ -367,13 +367,13 @@ class ServerStore {
     // Prepend so latest appears first
     this.orders.unshift(newOrder);
 
-    // Append reward points log (+10 pts per $1)
-    const pts = Math.floor(Number(totalAmount || 0) * 10);
+    // Append reward points log (+1 pt per Rp 1.000)
+    const pts = Math.floor(Number(totalAmount || 0) / 1000);
     this.rewardLogs.unshift({
       id: `rl_${Date.now()}`,
       customerName: newOrder.user?.fullName || 'Customer',
       pointsDelta: pts,
-      reason: `Pemesanan #${newOrder.orderNumber} (+$${Number(totalAmount || 0).toFixed(2)} GMV)`,
+      reason: `Pemesanan #${newOrder.orderNumber} (+Rp ${Number(totalAmount || 0).toLocaleString('id-ID')} GMV)`,
       createdAt: now
     });
 
@@ -417,6 +417,24 @@ class ServerStore {
     order.updatedAt = new Date().toISOString();
 
     return order;
+  }
+
+  public claimBatchOrders(orderIds: string[], courierId: string, courierName: string): LiveOrder[] {
+    const claimed: LiveOrder[] = [];
+    for (const id of orderIds) {
+      const order = this.claimOrder(id, courierId, courierName);
+      if (order) claimed.push(order);
+    }
+    return claimed;
+  }
+
+  public batchUpdateStatus(orderIds: string[], status: OrderStatus): LiveOrder[] {
+    const updatedList: LiveOrder[] = [];
+    for (const id of orderIds) {
+      const order = this.updateOrder(id, { status });
+      if (order) updatedList.push(order);
+    }
+    return updatedList;
   }
 
   // --- PRODUCTS METHODS ---
@@ -485,6 +503,29 @@ class ServerStore {
 
   public getRewardLogs(): LiveRewardLog[] {
     return this.rewardLogs;
+  }
+
+  public creditOrderReward(orderNumber: string, customerName: string, amount: number): number {
+    const pts = Math.floor(amount * 10);
+    this.rewardLogs.unshift({
+      id: `rl_${Date.now()}`,
+      customerName: customerName || 'Emma Watson',
+      pointsDelta: pts,
+      reason: `Penyelesaian Pesanan #${orderNumber} (+$${amount.toFixed(2)} GMV)`,
+      createdAt: new Date().toISOString()
+    });
+    return pts;
+  }
+
+  public redeemRewardPoints(customerName: string, points: number, reason: string): boolean {
+    this.rewardLogs.unshift({
+      id: `rl_${Date.now()}`,
+      customerName: customerName || 'Emma Watson',
+      pointsDelta: -Math.abs(points),
+      reason,
+      createdAt: new Date().toISOString()
+    });
+    return true;
   }
 }
 

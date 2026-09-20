@@ -88,7 +88,7 @@ export default function SubscriptionsScreen() {
                 <Text style={styles.planName}>Weekly Club</Text>
                 {planType === 'weekly' && <CheckCircle2 size={18} color="#5EAA2B" />}
               </View>
-              <Text style={styles.planPrice}>$39.50</Text>
+              <Text style={styles.planPrice}>Rp 240.000</Text>
               <Text style={styles.planSub}>/ week (6 fresh bottles)</Text>
               <View style={styles.planBadge}>
                 <Text style={styles.planBadgeText}>Most Flexible</Text>
@@ -108,7 +108,7 @@ export default function SubscriptionsScreen() {
                 <Text style={styles.planName}>Monthly Reset</Text>
                 {planType === 'monthly' && <CheckCircle2 size={18} color="#5EAA2B" />}
               </View>
-              <Text style={styles.planPrice}>$149.00</Text>
+              <Text style={styles.planPrice}>Rp 990.000</Text>
               <Text style={styles.planSub}>/ month (24 bottles)</Text>
               <View style={[styles.planBadge, { backgroundColor: '#E1F2D7' }]}>
                 <Text style={[styles.planBadgeText, { color: '#306C00' }]}>Best Value</Text>
@@ -164,7 +164,7 @@ export default function SubscriptionsScreen() {
           </View>
           <View style={styles.perkItem}>
             <CheckCircle2 size={16} color="#5EAA2B" />
-            <Text style={styles.perkItemText}>Earn +10 Vitality points per dollar every renewal cycle</Text>
+            <Text style={styles.perkItemText}>Earn +1 Vitality point per Rp 1.000 every renewal cycle</Text>
           </View>
         </View>
 
@@ -175,13 +175,13 @@ export default function SubscriptionsScreen() {
           onPress={handleSubscribe}
         >
           <Text style={styles.subscribeBtnText}>
-            {subscribed ? 'Manage Subscription' : `Start ${renewalDay} Routine • ${planType === 'weekly' ? '$39.50/wk' : '$149.00/mo'}`}
+            {subscribed ? 'Manage Subscription' : `Start ${renewalDay} Routine • ${planType === 'weekly' ? 'Rp 240.000/mgg' : 'Rp 990.000/bln'}`}
           </Text>
           <ArrowRight size={20} color="#FFFFFF" />
         </TouchableOpacity>
 
         <Text style={styles.footerNote}>
-          Auto-renews every {renewalDay} at 20:00 PM H-1. Secured via Apple Pay / Visa token.
+          Auto-renews every {renewalDay} at 20:00 PM H-1. Secured via QRIS / Payment Gateway token.
         </Text>
       </ScrollView>
     </SafeAreaView>

@@ -251,7 +251,7 @@ export default function HomePage() {
               href="/cleanse"
               className="px-6 py-3 rounded-full bg-[#5EAA2B] hover:bg-[#4B8C20] text-white font-bold text-sm shadow-botanical-sm transition-all"
             >
-              Choose Cleanse Plan ($129)
+              Choose Cleanse Plan (Rp 799.000)
             </Link>
             <span className="text-xs font-semibold text-[#306C00]">Free Courier Cooler Bag Included</span>
           </div>

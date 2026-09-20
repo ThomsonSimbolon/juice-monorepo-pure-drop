@@ -89,7 +89,7 @@ export default function RewardsScreen() {
                   <Text style={styles.actionDesc}>Earn vitality points on all juices & bowls</Text>
                 </View>
                 <View style={styles.pointsPill}>
-                  <Text style={styles.pointsPillText}>+10 pts / $1</Text>
+                  <Text style={styles.pointsPillText}>+1 pt / Rp 1.000</Text>
                 </View>
               </View>
 
@@ -130,7 +130,7 @@ export default function RewardsScreen() {
                 <View style={styles.voucherLeft}>
                   <Gift size={20} color="#5EAA2B" />
                   <View>
-                    <Text style={styles.voucherTitle}>$5.00 Off Instant Coupon</Text>
+                    <Text style={styles.voucherTitle}>Rp 25.000 Off Instant Coupon</Text>
                     <Text style={styles.voucherCost}>Cost: 500 Points (Need 180 pts)</Text>
                   </View>
                 </View>
@@ -177,7 +177,7 @@ export default function RewardsScreen() {
               </View>
 
               <View style={styles.subPriceBox}>
-                <Text style={styles.subPriceVal}>$39.50</Text>
+                <Text style={styles.subPriceVal}>Rp 240.000</Text>
                 <Text style={styles.subPriceFreq}>/ week (6 bottles)</Text>
               </View>
 

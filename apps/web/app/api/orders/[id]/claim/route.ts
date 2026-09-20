@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { claimOrderSchema } from '@juice/shared';
 import { serverStore } from '@/lib/server-store';
+import { sseBus } from '@/lib/sse-bus';
 
 export async function POST(
   request: Request,
@@ -57,6 +58,9 @@ export async function POST(
           }
         });
       } catch (e) {}
+
+      // Broadcast order claimed event via SSE
+      sseBus.broadcast('order:claimed', updated);
 
       return NextResponse.json({
         success: true,

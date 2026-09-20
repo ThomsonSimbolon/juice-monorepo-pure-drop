@@ -48,8 +48,8 @@ export default function AdminPromotionsPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [newCode, setNewCode] = useState('');
   const [discountType, setDiscountType] = useState<'percentage' | 'fixed'>('percentage');
-  const [discountValue, setDiscountValue] = useState(10);
-  const [minSpend, setMinSpend] = useState(20);
+  const [discountValue, setDiscountValue] = useState(15);
+  const [minSpend, setMinSpend] = useState(100000);
   const [quota, setQuota] = useState(200);
   const [expiryDate, setExpiryDate] = useState('2026-11-30');
 
@@ -163,7 +163,7 @@ export default function AdminPromotionsPage() {
                 <div className="flex items-center gap-1.5 font-bold text-slate-900">
                   <span>Diskon:</span>
                   <span className="text-sm font-black text-[#306C00]">
-                    {c.type === 'percentage' ? `${c.value}% OFF` : `$${c.value} OFF`}
+                    {c.type === 'percentage' ? `${c.value}% OFF` : `${formatCurrency(c.value)} OFF`}
                   </span>
                 </div>
                 <div className="text-[11px] text-[#717A67]">
@@ -192,7 +192,7 @@ export default function AdminPromotionsPage() {
       <div className="bg-white rounded-2xl border border-[#E2E8DC] p-6 shadow-sm space-y-4">
         <div>
           <h2 className="font-extrabold text-lg text-slate-900">Audit Log Poin Reward Pelanggan (reward_logs)</h2>
-          <p className="text-xs text-[#717A67]">Catatan perolehan (+10 pts/$1) dan penukaran kupon member</p>
+          <p className="text-xs text-[#717A67]">Catatan perolehan (+1 poin / Rp 1.000) dan penukaran kupon member</p>
         </div>
 
         <div className="overflow-x-auto">

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import {
   ChefHat,
@@ -19,8 +19,14 @@ import {
   X,
   Sliders,
   Check,
-  AlertCircle
+  AlertCircle,
+  Wifi,
+  WifiOff,
+  Zap,
+  Layers
 } from 'lucide-react';
+import { LogoutButton } from '@/components/LogoutButton';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { OrderStatus } from '@juice/shared';
 
 interface KDSOrderItem {
@@ -54,6 +60,9 @@ export default function KitchenOperatorKDS() {
   const [currentTime, setCurrentTime] = useState<number>(Date.now());
   const [audioEnabled, setAudioEnabled] = useState<boolean>(true);
   const [isOosDrawerOpen, setIsOosDrawerOpen] = useState<boolean>(false);
+  const [viewMode, setViewMode] = useState<'tickets' | 'batching'>('tickets');
+  const [selectedStation, setSelectedStation] = useState<'all' | 'Cold Press' | 'Vitamix Blender' | 'Immunity Press'>('all');
+  const [batchActionLoading, setBatchActionLoading] = useState<string | null>(null);
 
   // Quick OOS state
   const [stockItems, setStockItems] = useState<QuickStockItem[]>([
@@ -86,9 +95,6 @@ export default function KitchenOperatorKDS() {
     }))
   });
 
-  const [orders, setOrders] = useState<KDSOrder[]>([]);
-  const prevPaidCountRef = useRef<number>(0);
-
   // Audio synthesizer chime using Web Audio API
   const playChime = useCallback(() => {
     if (!audioEnabled || typeof window === 'undefined') return;
@@ -116,30 +122,18 @@ export default function KitchenOperatorKDS() {
     }
   }, [audioEnabled]);
 
-  // Live polling from /api/orders
-  const fetchOrders = useCallback(async () => {
-    try {
-      const res = await fetch('/api/orders');
-      const json = await res.json();
-      if (json.success && Array.isArray(json.data)) {
-        const mapped: KDSOrder[] = json.data.map(mapLiveOrderToKDS);
-        const currentPaidCount = mapped.filter((o) => o.status === 'paid').length;
-        if (prevPaidCountRef.current > 0 && currentPaidCount > prevPaidCountRef.current) {
-          playChime();
-        }
-        prevPaidCountRef.current = currentPaidCount;
-        setOrders(mapped);
-      }
-    } catch (e) {
-      console.error('Failed to poll orders in KDS:', e);
-    }
+  // Instant SSE Event-driven Chime
+  const handleNewPaidOrder = useCallback((newOrder: any) => {
+    playChime();
   }, [playChime]);
 
-  useEffect(() => {
-    fetchOrders();
-    const interval = setInterval(fetchOrders, 3000);
-    return () => clearInterval(interval);
-  }, [fetchOrders]);
+  // Real-Time Server-Sent Events stream with graceful reconnect
+  const { orders: rawOrders, setOrders, isConnected, refetch: fetchOrders } = useRealtimeOrders(handleNewPaidOrder);
+
+  // Mapped KDS orders from realtime stream
+  const orders = useMemo(() => {
+    return rawOrders.map(mapLiveOrderToKDS);
+  }, [rawOrders]);
 
   // Clock tick to update elapsed timers every second
   useEffect(() => {
@@ -151,8 +145,8 @@ export default function KitchenOperatorKDS() {
 
   // Move status handlers with live API mutations
   const handleStartBlending = async (orderId: string) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: 'blending' } : o))
+    setOrders((prev: any[]) =>
+      prev.map((o: any) => (o.id === orderId ? { ...o, status: 'blending' } : o))
     );
     try {
       await fetch(`/api/orders/${orderId}`, {
@@ -167,8 +161,8 @@ export default function KitchenOperatorKDS() {
   };
 
   const handleMarkReady = async (orderId: string) => {
-    setOrders((prev) =>
-      prev.map((o) =>
+    setOrders((prev: any[]) =>
+      prev.map((o: any) =>
         o.id === orderId
           ? { ...o, status: 'ready_for_dispatch', courierName: 'Budi (Motorbike #1)', courierStatus: 'Ready' }
           : o
@@ -191,7 +185,7 @@ export default function KitchenOperatorKDS() {
   };
 
   const handleConfirmHandover = async (orderId: string) => {
-    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    setOrders((prev: any[]) => prev.filter((o: any) => o.id !== orderId));
     try {
       await fetch(`/api/orders/${orderId}`, {
         method: 'PATCH',
@@ -209,6 +203,146 @@ export default function KitchenOperatorKDS() {
       prev.map((item) => (item.id === id ? { ...item, isAvailable: !item.isAvailable } : item))
     );
   };
+
+  // Smart Recipe Batching Aggregator: Group items by identical recipe across paid & blending tickets
+  const recipeBatches = useMemo(() => {
+    const activeOrders = orders.filter((o) => o.status === 'paid' || o.status === 'blending');
+    const batchMap: Record<string, {
+      key: string;
+      name: string;
+      sizeName: string;
+      station: 'Cold Press' | 'Vitamix Blender' | 'Immunity Press';
+      totalQuantity: number;
+      statusSummary: { paid: number; blending: number };
+      orders: Array<{
+        orderId: string;
+        orderNumber: string;
+        customerName: string;
+        quantity: number;
+        modifiers: string[];
+        status: OrderStatus;
+      }>;
+      allModifiers: string[];
+      estimatedMinutesSaved: number;
+    }> = {};
+
+    for (const ord of activeOrders) {
+      for (const item of ord.items) {
+        const key = `${item.name}__${item.sizeName}`;
+        if (!batchMap[key]) {
+          let station: 'Cold Press' | 'Vitamix Blender' | 'Immunity Press' = 'Cold Press';
+          const lower = item.name.toLowerCase();
+          if (
+            lower.includes('smoothie') ||
+            lower.includes('acai') ||
+            lower.includes('punch') ||
+            lower.includes('hydrate') ||
+            lower.includes('berry')
+          ) {
+            station = 'Vitamix Blender';
+          } else if (lower.includes('shot') || lower.includes('immunity')) {
+            station = 'Immunity Press';
+          }
+
+          batchMap[key] = {
+            key,
+            name: item.name,
+            sizeName: item.sizeName,
+            station,
+            totalQuantity: 0,
+            statusSummary: { paid: 0, blending: 0 },
+            orders: [],
+            allModifiers: [],
+            estimatedMinutesSaved: 0
+          };
+        }
+
+        batchMap[key].totalQuantity += item.quantity;
+        if (ord.status === 'paid') batchMap[key].statusSummary.paid += item.quantity;
+        if (ord.status === 'blending') batchMap[key].statusSummary.blending += item.quantity;
+
+        batchMap[key].orders.push({
+          orderId: ord.id,
+          orderNumber: ord.orderNumber,
+          customerName: ord.customerName,
+          quantity: item.quantity,
+          modifiers: item.modifiers || [],
+          status: ord.status
+        });
+
+        if (item.modifiers && item.modifiers.length > 0) {
+          batchMap[key].allModifiers.push(...item.modifiers);
+        }
+      }
+    }
+
+    // Calculate time saved (e.g. 2 min prep per individual bottle vs 3 min batch)
+    return Object.values(batchMap).map((b) => {
+      const individualTime = b.totalQuantity * 2.5;
+      const batchTime = 3.0 + (b.totalQuantity - 1) * 0.5;
+      const saved = Math.max(1, Math.round(individualTime - batchTime));
+      return { ...b, estimatedMinutesSaved: saved };
+    }).sort((a, b) => b.totalQuantity - a.totalQuantity);
+  }, [orders]);
+
+  // Batch action: start blending multiple orders
+  const handleBatchBlend = async (batchKey: string, orderIds: string[]) => {
+    setBatchActionLoading(batchKey);
+    setOrders((prev: any[]) =>
+      prev.map((o: any) => (orderIds.includes(o.id) ? { ...o, status: 'blending' } : o))
+    );
+    playChime();
+
+    try {
+      await fetch('/api/orders/batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'batch_blend',
+          orderIds
+        })
+      });
+      fetchOrders();
+    } catch (e) {
+      console.error('Failed to batch blend:', e);
+    } finally {
+      setBatchActionLoading(null);
+    }
+  };
+
+  // Batch action: mark ready all orders in this batch
+  const handleBatchReady = async (batchKey: string, orderIds: string[]) => {
+    setBatchActionLoading(batchKey);
+    setOrders((prev: any[]) =>
+      prev.map((o: any) =>
+        orderIds.includes(o.id)
+          ? { ...o, status: 'ready_for_dispatch', courierName: 'Budi (Motorbike #1)', courierStatus: 'Ready' }
+          : o
+      )
+    );
+    playChime();
+
+    try {
+      await fetch('/api/orders/batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'batch_ready',
+          orderIds
+        })
+      });
+      fetchOrders();
+    } catch (e) {
+      console.error('Failed to batch ready:', e);
+    } finally {
+      setBatchActionLoading(null);
+    }
+  };
+
+  const filteredBatches = useMemo(() => {
+    if (selectedStation === 'all') return recipeBatches;
+    return recipeBatches.filter((b) => b.station === selectedStation);
+  }, [recipeBatches, selectedStation]);
 
   // Filter columns
   const newOrders = orders.filter((o) => o.status === 'paid');
@@ -249,10 +383,48 @@ export default function KitchenOperatorKDS() {
                 <span className="text-xs px-2 py-0.5 rounded-full bg-[#5EAA2B]/20 text-[#A6F870] font-bold border border-[#5EAA2B]/30">
                   Store #01
                 </span>
+                {isConnected ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    <Wifi size={11} />
+                    <span>SSE Live</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30">
+                    <WifiOff size={11} />
+                    <span>Reconnecting</span>
+                  </span>
+                )}
               </div>
               <span className="text-[11px] text-slate-400 font-medium">Real-time Order Preparation & Barista Dispatch</span>
             </div>
           </Link>
+        </div>
+
+        {/* View Switcher: Mode Tiket vs Smart Batching */}
+        <div className="flex items-center bg-[#0F172A] p-1 rounded-xl border border-slate-800">
+          <button
+            onClick={() => setViewMode('tickets')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+              viewMode === 'tickets'
+                ? 'bg-[#5EAA2B] text-white shadow-sm'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <ChefHat size={14} />
+            <span>Mode Tiket ({orders.length})</span>
+          </button>
+          <button
+            onClick={() => setViewMode('batching')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+              viewMode === 'batching'
+                ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
+                : 'text-slate-400 hover:text-amber-400'
+            }`}
+          >
+            <Zap size={14} className={viewMode === 'batching' ? 'fill-current' : ''} />
+            <span>Smart Batching ({recipeBatches.length})</span>
+          </button>
         </div>
 
         {/* Live Metrics & Actions */}
@@ -298,12 +470,16 @@ export default function KitchenOperatorKDS() {
               <Sliders size={16} />
               <span>Quick OOS</span>
             </button>
+
+            <LogoutButton variant="icon" className="bg-slate-800/80 border border-slate-700 text-slate-300 hover:text-rose-400 hover:bg-rose-950/40" />
           </div>
         </div>
       </header>
 
-      {/* 3-Column Interactive Kanban Stream */}
-      <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 overflow-hidden bg-[#0F172A]">
+      {/* Main Content: Mode Tiket Kanban OR Smart Recipe Batching */}
+      {viewMode === 'tickets' ? (
+        /* 3-Column Interactive Kanban Stream */
+        <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 overflow-hidden bg-[#0F172A]">
         {/* COLUMN 1: NEW / PAID */}
         <section className="flex flex-col bg-[#1E293B]/70 rounded-2xl border border-slate-800 overflow-hidden">
           <div className="p-3.5 bg-[#1E293B] border-b border-slate-800 flex items-center justify-between">
@@ -565,6 +741,194 @@ export default function KitchenOperatorKDS() {
           </div>
         </section>
       </div>
+      ) : (
+        /* Smart Recipe Batching View */
+        <div className="flex-1 flex flex-col p-4 overflow-hidden bg-[#0F172A] space-y-4">
+          {/* Subheader: Station Filter & Time Saving Metrics */}
+          <div className="bg-[#1E293B] p-3 rounded-2xl border border-slate-800 flex flex-wrap items-center justify-between gap-3 shrink-0 shadow-lg">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Station:</span>
+              {(['all', 'Cold Press', 'Vitamix Blender', 'Immunity Press'] as const).map((station) => (
+                <button
+                  key={station}
+                  onClick={() => setSelectedStation(station)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    selectedStation === station
+                      ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
+                      : 'bg-slate-800/80 text-slate-300 hover:bg-slate-700'
+                  }`}
+                >
+                  {station === 'all'
+                    ? `Semua Station (${recipeBatches.length})`
+                    : station === 'Cold Press'
+                    ? `🍏 Cold-Press (${recipeBatches.filter((b) => b.station === 'Cold Press').length})`
+                    : station === 'Vitamix Blender'
+                    ? `🫐 Vitamix Blender (${recipeBatches.filter((b) => b.station === 'Vitamix Blender').length})`
+                    : `⚡ Immunity Press (${recipeBatches.filter((b) => b.station === 'Immunity Press').length})`}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2 bg-emerald-950/50 border border-emerald-500/30 px-3.5 py-1.5 rounded-xl text-emerald-300 text-xs font-bold shadow-inner">
+              <Sparkles size={14} className="text-emerald-400" />
+              <span>
+                Efisiensi Dapur: Hemat ~{recipeBatches.reduce((sum, b) => sum + b.estimatedMinutesSaved, 0)} Menit vs Racik Satuan
+              </span>
+            </div>
+          </div>
+
+          {/* Batching Cards Grid */}
+          <div className="flex-1 overflow-y-auto pr-1">
+            {filteredBatches.length === 0 ? (
+              <div className="h-full min-h-[360px] flex flex-col items-center justify-center text-center p-8 bg-[#1E293B]/50 rounded-3xl border border-slate-800 space-y-3">
+                <div className="w-16 h-16 rounded-3xl bg-slate-800 text-slate-500 flex items-center justify-center border border-slate-700 shadow-lg">
+                  <CheckCircle2 size={32} className="text-emerald-400" />
+                </div>
+                <h3 className="text-lg font-black text-white">Semua Batch Resep Selesai!</h3>
+                <p className="text-xs text-slate-400 max-w-md leading-relaxed">
+                  Tidak ada antrean resep jus atau smoothie yang perlu diracik saat ini. Begitu pelanggan melakukan pembayaran, sistem akan otomatis mengelompokkannya di sini secara real-time.
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-6">
+                {filteredBatches.map((batch) => {
+                  const hasPendingPaid = batch.statusSummary.paid > 0;
+                  const isBlending = batch.statusSummary.blending > 0;
+                  const isLoading = batchActionLoading === batch.key;
+
+                  return (
+                    <div
+                      key={batch.key}
+                      className={`p-5 rounded-3xl border shadow-xl flex flex-col justify-between transition-all space-y-4 ${
+                        isBlending
+                          ? 'bg-[#1E293B] border-amber-500/60 ring-1 ring-amber-500/30'
+                          : 'bg-[#1E293B] border-slate-800 hover:border-slate-700'
+                      }`}
+                    >
+                      <div>
+                        {/* Top Badges */}
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span
+                            className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full border ${
+                              batch.station === 'Cold Press'
+                                ? 'bg-emerald-950/60 text-emerald-300 border-emerald-500/30'
+                                : batch.station === 'Vitamix Blender'
+                                ? 'bg-purple-950/60 text-purple-300 border-purple-500/30'
+                                : 'bg-amber-950/60 text-amber-300 border-amber-500/30'
+                            }`}
+                          >
+                            {batch.station}
+                          </span>
+
+                          <span className="text-[11px] font-mono text-emerald-400 font-bold bg-emerald-950/40 px-2 py-0.5 rounded-lg border border-emerald-500/20">
+                            ⚡ Hemat {batch.estimatedMinutesSaved}m
+                          </span>
+                        </div>
+
+                        {/* Title & Total Quantity Portion */}
+                        <div className="flex items-start justify-between gap-3 mb-3">
+                          <div>
+                            <h3 className="text-lg font-black text-white leading-tight">
+                              {batch.name}
+                            </h3>
+                            <span className={`inline-block mt-1 text-xs font-bold px-2.5 py-0.5 rounded-lg border ${getSizeBadgeColor(batch.sizeName)}`}>
+                              {batch.sizeName}
+                            </span>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <div className="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex flex-col items-center justify-center font-black shadow-inner">
+                              <span className="text-xl leading-none">{batch.totalQuantity}x</span>
+                              <span className="text-[9px] uppercase font-bold text-amber-300/80 mt-0.5">Porsi</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Associated Order Tickets Breakdown */}
+                        <div className="bg-[#0F172A] p-3 rounded-2xl border border-slate-800/80 space-y-2">
+                          <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
+                            <span>Tiket Pemesan ({batch.orders.length} order):</span>
+                            <span className="text-slate-500 text-[10px]">Porsi / Status</span>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {batch.orders.map((ord, idx) => (
+                              <span
+                                key={idx}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold border ${
+                                  ord.status === 'blending'
+                                    ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                                    : 'bg-blue-500/15 text-blue-300 border-blue-500/30'
+                                }`}
+                              >
+                                <span>#{ord.orderNumber}</span>
+                                <span className="opacity-70">({ord.quantity}x)</span>
+                                <span className="text-[10px] opacity-60">• {ord.customerName}</span>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+
+                        {/* Modifiers Warning Badge if any */}
+                        {batch.allModifiers.length > 0 && (
+                          <div className="mt-3 p-3 rounded-2xl bg-yellow-400/10 border border-yellow-400/30 text-yellow-300 space-y-1.5">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-yellow-400">
+                              <AlertTriangle size={14} />
+                              <span>Catatan Kustomisasi Bahan ({batch.allModifiers.length}):</span>
+                            </div>
+                            <div className="flex flex-wrap gap-1">
+                              {batch.allModifiers.map((mod, idx) => (
+                                <span
+                                  key={idx}
+                                  className="bg-yellow-400 text-yellow-950 font-black text-[10px] px-2 py-0.5 rounded-lg shadow-sm"
+                                >
+                                  + {mod}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Batch Action Buttons */}
+                      <div className="pt-2 border-t border-slate-800 space-y-2">
+                        {hasPendingPaid && (
+                          <button
+                            onClick={() => handleBatchBlend(batch.key, batch.orders.map((o) => o.orderId))}
+                            disabled={isLoading}
+                            className="w-full min-h-[44px] rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+                          >
+                            <Zap size={16} className="fill-current" />
+                            <span>
+                              {isLoading
+                                ? 'Memproses Batch...'
+                                : `Mulai Racik Batch (${batch.totalQuantity} Porsi Sekaligus)`}
+                            </span>
+                          </button>
+                        )}
+
+                        {isBlending && (
+                          <button
+                            onClick={() => handleBatchReady(batch.key, batch.orders.map((o) => o.orderId))}
+                            disabled={isLoading}
+                            className="w-full min-h-[44px] rounded-xl bg-[#5EAA2B] hover:bg-[#4B8C20] active:scale-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+                          >
+                            <CheckCircle2 size={16} />
+                            <span>
+                              {isLoading
+                                ? 'Menandai Selesai...'
+                                : `Selesaikan Batch & Siapkan Tiket`}
+                            </span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* KDS Kitchen Footer Bar (Deactivated / Commented out per user request) */}
       {/*

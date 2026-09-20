@@ -155,6 +155,7 @@ model Order {
   paymentStatus         PaymentStatus @default(pending) @map("payment_status")
   status                OrderStatus   @default(pending)
   estimatedDeliveryTime String?       @default("20-30 min") @map("estimated_delivery_time") @db.VarChar(50)
+  notes                 String?       @db.VarChar(255) // Catatan khusus kitchen barista
   createdAt             DateTime      @default(now()) @map("created_at")
   updatedAt             DateTime      @updatedAt @map("updated_at")
 

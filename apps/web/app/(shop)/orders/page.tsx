@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Clock,
@@ -11,14 +11,32 @@ import {
   MessageCircle,
   AlertCircle,
   ChevronRight,
-  ShieldCheck
+  ShieldCheck,
+  Wifi,
+  WifiOff
 } from 'lucide-react';
+import { formatCurrency } from '@juice/shared';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
+import { LiveCourierMap } from '@/components/LiveCourierMap';
 
 export default function OrdersTrackingPage() {
+  const { orders, isConnected } = useRealtimeOrders();
   const [status, setStatus] = useState<
     'paid' | 'blending' | 'ready_for_dispatch' | 'out_for_delivery' | 'delivered'
   >('blending');
   const [showProofModal, setShowProofModal] = useState(false);
+
+  // Sync with latest active order from SSE stream
+  useEffect(() => {
+    if (orders && orders.length > 0) {
+      const active = orders.find(
+        (o) => o.id === 'ord_8821' || o.orderNumber?.includes('8821')
+      ) || orders[0];
+      if (active && active.status && ['paid', 'blending', 'ready_for_dispatch', 'out_for_delivery', 'delivered'].includes(active.status)) {
+        setStatus(active.status);
+      }
+    }
+  }, [orders]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -49,9 +67,18 @@ export default function OrdersTrackingPage() {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-3xl font-extrabold text-[#131B2E] tracking-tight">Active Delivery Status</h1>
-            <span className="bg-[#E1F2D7] text-[#306C00] text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-              Live Real-Time
-            </span>
+            {isConnected ? (
+              <span className="inline-flex items-center gap-1.5 bg-[#E1F2D7] text-[#306C00] text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5EAA2B] animate-ping" />
+                <Wifi size={12} />
+                <span>Live SSE Stream</span>
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border border-amber-200">
+                <WifiOff size={12} />
+                <span>Syncing</span>
+              </span>
+            )}
           </div>
           <p className="text-sm text-[#64748B] mt-1">Order #JS-8821 • Placed Today at 8:45 AM</p>
         </div>
@@ -162,26 +189,12 @@ export default function OrdersTrackingPage() {
             </div>
           </div>
 
-          {/* Courier Map Mockup */}
-          <div className="bg-white rounded-3xl overflow-hidden border border-[#EAEDFF] shadow-botanical-sm relative h-80 flex items-center justify-center bg-gradient-to-br from-[#E1F2D7]/40 via-[#FAF8FF] to-[#D7E8CD]/30">
-            <div className="text-center space-y-3 p-6 max-w-md">
-              <div className="w-14 h-14 rounded-full bg-[#5EAA2B] text-white flex items-center justify-center mx-auto shadow-botanical-md animate-pulse">
-                <Bike size={28} />
-              </div>
-              <h4 className="text-lg font-extrabold text-[#131B2E]">Live Courier in Transit</h4>
-              <p className="text-xs text-[#64748B]">
-                Courier Alex R. is 0.8 miles away on Wilshire Blvd approaching your Beverly Hills residence.
-              </p>
-              {status === 'delivered' && (
-                <button
-                  onClick={() => setShowProofModal(true)}
-                  className="px-5 py-2.5 rounded-full bg-[#306C00] text-white font-bold text-xs shadow-sm hover:bg-[#163800] transition-all"
-                >
-                  View Delivery Proof Photo
-                </button>
-              )}
-            </div>
-          </div>
+          {/* Interactive Live Courier Map with Street Routing & Telemetry */}
+          <LiveCourierMap
+            orderStatus={status}
+            orderNumber="JS-8821"
+            onViewProof={() => setShowProofModal(true)}
+          />
         </div>
 
         {/* Courier & Delivery Info Sidebar */}
@@ -223,7 +236,7 @@ export default function OrdersTrackingPage() {
               <span>Destination</span>
             </div>
             <p className="text-xs text-[#414939] leading-relaxed">
-              742 Evergreen Terrace, Beverly Hills, CA 90210
+              Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan
             </p>
             <p className="text-[11px] text-[#5EAA2B] italic">
               Note: Contactless drop-off at front door hook
@@ -236,15 +249,15 @@ export default function OrdersTrackingPage() {
             <div className="space-y-2 text-xs text-[#414939]">
               <div className="flex justify-between">
                 <span>2x Green Vitality Juice (16 oz)</span>
-                <span className="font-semibold">$13.00</span>
+                <span className="font-semibold">{formatCurrency(90000)}</span>
               </div>
               <div className="flex justify-between text-[#64748B]">
                 <span>Courier Delivery</span>
-                <span>$2.50</span>
+                <span>{formatCurrency(10000)}</span>
               </div>
               <div className="pt-2 border-t border-[#F2F3FF] flex justify-between font-bold text-sm text-[#131B2E]">
                 <span>Total Paid</span>
-                <span className="text-[#306C00]">$15.50</span>
+                <span className="text-[#306C00]">{formatCurrency(100000)}</span>
               </div>
             </div>
           </div>

@@ -6,6 +6,7 @@ import {
   DollarSign,
   Package,
   Repeat,
+  Users,
   AlertTriangle,
   TrendingUp,
   ArrowUpRight,
@@ -26,7 +27,7 @@ export default function AdminAnalyticsDashboard() {
   const [kpis, setKpis] = useState([
     {
       title: 'TOTAL REVENUE',
-      value: '$3,842.50',
+      value: 'Rp 45.360.000',
       change: '+14% vs yesterday',
       isPositive: true,
       icon: DollarSign,
@@ -45,16 +46,16 @@ export default function AdminAnalyticsDashboard() {
     {
       title: 'ACTIVE SUBSCRIBERS',
       value: '88 Customers',
-      change: 'Weekly Detox Club',
+      change: 'Weekly & 30-Day Detox',
       isPositive: true,
-      icon: Repeat,
-      color: 'text-amber-600',
-      bg: 'bg-amber-50'
+      icon: Users,
+      color: 'text-amber-700',
+      bg: 'bg-amber-100'
     },
     {
       title: 'LOW STOCK ALERT',
       value: 'Optimal (0)',
-      change: 'All core sizes available',
+      change: 'Catalog healthy',
       isPositive: true,
       icon: AlertTriangle,
       color: 'text-rose-600',
@@ -64,16 +65,16 @@ export default function AdminAnalyticsDashboard() {
 
   // Hourly GMV Data for Visual Bar Chart
   const [hourlyGmv, setHourlyGmv] = useState([
-    { hour: '07:00', amount: 240, height: '35%' },
-    { hour: '08:00', amount: 480, height: '65%' },
-    { hour: '09:00', amount: 620, height: '85%' },
-    { hour: '10:00', amount: 390, height: '52%' },
-    { hour: '11:00', amount: 510, height: '70%' },
-    { hour: '12:00', amount: 790, height: '100%' },
-    { hour: '13:00', amount: 580, height: '78%' },
-    { hour: '14:00', amount: 310, height: '42%' },
-    { hour: '15:00', amount: 440, height: '60%' },
-    { hour: '16:00', amount: 280, height: '38%' }
+    { hour: '07:00', amount: 2400000, height: '35%' },
+    { hour: '08:00', amount: 4800000, height: '65%' },
+    { hour: '09:00', amount: 6200000, height: '85%' },
+    { hour: '10:00', amount: 3900000, height: '52%' },
+    { hour: '11:00', amount: 5100000, height: '70%' },
+    { hour: '12:00', amount: 7900000, height: '100%' },
+    { hour: '13:00', amount: 5800000, height: '78%' },
+    { hour: '14:00', amount: 3100000, height: '42%' },
+    { hour: '15:00', amount: 4400000, height: '60%' },
+    { hour: '16:00', amount: 2800000, height: '38%' }
   ]);
 
   // Top Selling Juices from PRD
@@ -192,7 +193,7 @@ export default function AdminAnalyticsDashboard() {
               <p className="text-xs text-[#717A67] font-medium">Daily Hourly GMV Performance & Peak Order Rush</p>
             </div>
             <span className="px-3 py-1 rounded-full bg-[#F2F9ED] text-[#306C00] font-black text-xs border border-[#5EAA2B]/30">
-              Peak: 12:00 PM ($790)
+              Peak: 12:00 PM (Rp 7.900.000)
             </span>
           </div>
 
@@ -201,7 +202,7 @@ export default function AdminAnalyticsDashboard() {
             {hourlyGmv.map((item, idx) => (
               <div key={idx} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                 <div className="opacity-0 group-hover:opacity-100 transition-opacity text-[10px] font-black bg-slate-900 text-white px-1.5 py-0.5 rounded shadow whitespace-nowrap -mb-1">
-                  ${item.amount}
+                  {formatCurrency(item.amount)}
                 </div>
                 <div
                   style={{ height: item.height }}

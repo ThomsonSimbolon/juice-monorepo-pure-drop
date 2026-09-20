@@ -61,7 +61,7 @@ export default function CleanseScreen() {
                 {isPopular && (
                   <View style={styles.featuredBadge}>
                     <Star size={12} color="#FFFFFF" fill="#FFFFFF" />
-                    <Text style={styles.featuredBadgeText}>MOST POPULAR • $43 / DAY</Text>
+                    <Text style={styles.featuredBadgeText}>MOST POPULAR • Rp 266rb / HARI</Text>
                   </View>
                 )}
 

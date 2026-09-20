@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShoppingBag, Sparkles, ChefHat, Bike, ShieldCheck, Layers } from 'lucide-react';
 import { useCartStore } from '@juice/store';
+import { ProfileDropdown } from './ProfileDropdown';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -94,15 +95,8 @@ export default function Navbar() {
             <span className="text-xs font-bold text-[#163800]">320 Pts</span>
           </div>
 
-          {/* User Profile */}
-          <div className="flex items-center gap-2">
-            <img
-              src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYSTwcFIlua6BJT8nVXIY4wkYM0a9dyKRm4NhJWbCDoA-8PcaqqKpk7MrgJRzbneIb3Oa5Pn8FhNi9tCq03gXAYP0YY5a7HbRrVsJzkdYWMqwEybVbmBRFUAZBMyjLzWaq5-gyh2xTApUOr9X9k_lxYNRO5MF7a-Nl3o8JfChkm25Rwp_373UCNw6TIf_tIFfHRABMl41uT5KNiZpEUWlPIaM9nvpLtuzWPicTJWI0Qjf6Qppjuwjv"
-              alt="Emma Watson"
-              className="w-8 h-8 rounded-full object-cover ring-2 ring-[#E1F2D7]"
-            />
-            <span className="hidden xl:inline text-xs font-bold text-[#131B2E]">Emma W.</span>
-          </div>
+          {/* Profile Dropdown with Integrated Logout & Navigation */}
+          <ProfileDropdown />
 
           {/* Cart Icon */}
           <Link

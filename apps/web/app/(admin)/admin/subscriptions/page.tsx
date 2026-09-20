@@ -144,7 +144,7 @@ export default function AdminSubscriptionsManagement() {
           </div>
           <div>
             <span className="text-xs font-bold text-[#717A67] block">Recurring MRR</span>
-            <span className="text-2xl font-black text-[#306C00]">$12,670 / bln</span>
+            <span className="text-2xl font-black text-[#306C00]">Rp 185.500.000 / bln</span>
           </div>
         </div>
         <div className="p-5 rounded-2xl bg-white border border-[#E2E8DC] shadow-sm flex items-center gap-4">

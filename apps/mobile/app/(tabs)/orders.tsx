@@ -16,6 +16,7 @@ import {
   Bike,
   CheckCircle2
 } from 'lucide-react-native';
+import { formatCurrency } from '@juice/shared';
 
 export default function OrdersScreen() {
   const [orderStatus, setOrderStatus] = useState<
@@ -133,7 +134,7 @@ export default function OrdersScreen() {
             <MapPin size={20} color="#5EAA2B" style={{ marginTop: 2 }} />
             <View style={{ flex: 1 }}>
               <Text style={styles.addressTitle}>Delivery Address</Text>
-              <Text style={styles.addressText}>742 Evergreen Terrace, Beverly Hills, CA 90210</Text>
+              <Text style={styles.addressText}>Jl. Senopati No. 42, Kebayoran Baru, Jakarta Selatan</Text>
               <Text style={styles.addressNote}>Drop off note: Leave at front gate hook</Text>
             </View>
           </View>
@@ -145,22 +146,22 @@ export default function OrdersScreen() {
 
           <View style={styles.itemSummaryRow}>
             <Text style={styles.itemSummaryName}>2x Green Vitality Juice (16 oz)</Text>
-            <Text style={styles.itemSummaryPrice}>$13.00</Text>
+            <Text style={styles.itemSummaryPrice}>{formatCurrency(90000)}</Text>
           </View>
 
           <View style={styles.divider} />
 
           <View style={styles.itemSummaryRow}>
             <Text style={styles.feeLabel}>Subtotal</Text>
-            <Text style={styles.feeVal}>$13.00</Text>
+            <Text style={styles.feeVal}>{formatCurrency(90000)}</Text>
           </View>
           <View style={styles.itemSummaryRow}>
             <Text style={styles.feeLabel}>Delivery Fee</Text>
-            <Text style={styles.feeVal}>$2.50</Text>
+            <Text style={styles.feeVal}>{formatCurrency(10000)}</Text>
           </View>
           <View style={styles.itemSummaryRow}>
-            <Text style={styles.totalLabel}>Total Paid (Apple Pay)</Text>
-            <Text style={styles.totalVal}>$15.50</Text>
+            <Text style={styles.totalLabel}>Total Paid (QRIS)</Text>
+            <Text style={styles.totalVal}>{formatCurrency(100000)}</Text>
           </View>
         </View>
 

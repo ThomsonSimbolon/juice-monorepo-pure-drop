@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { createOrderSchema } from '@juice/shared';
 import { serverStore } from '@/lib/server-store';
+import { sseBus } from '@/lib/sse-bus';
 
 export async function GET() {
   try {
@@ -84,6 +85,9 @@ export async function POST(request: Request) {
     } catch (dbErr) {
       // Prisma write non-blocking
     }
+
+    // 3. Broadcast to all connected clients (KDS chime, Courier, Admin) instantly
+    sseBus.broadcast('order:created', newLiveOrder);
 
     return NextResponse.json({
       success: true,

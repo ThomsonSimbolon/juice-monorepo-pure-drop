@@ -19,6 +19,7 @@ import {
   Bell,
   ArrowUpRight
 } from 'lucide-react';
+import { LogoutButton } from '@/components/LogoutButton';
 
 export default function AdminLayout({
   children,
@@ -163,6 +164,9 @@ export default function AdminLayout({
               <Bell size={18} />
               <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500" />
             </button>
+
+            {/* Logout Button */}
+            <LogoutButton variant="icon" />
           </div>
         </header>
 

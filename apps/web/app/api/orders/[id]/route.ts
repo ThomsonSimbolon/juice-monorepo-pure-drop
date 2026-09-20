@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@juice/db';
 import { updateOrderStatusSchema, calculateRewardPoints } from '@juice/shared';
 import { serverStore } from '@/lib/server-store';
+import { sseBus } from '@/lib/sse-bus';
+import { bomEngine } from '@/lib/inventory-bom';
 
 export async function GET(
   request: Request,
@@ -60,6 +62,14 @@ export async function PATCH(
         }
       }
 
+      // Bill of Materials (BOM) Auto-Deduction upon barista starting blending
+      if (status === 'blending' && liveOrder.status !== 'blending') {
+        const bomResult = bomEngine.deductForOrder(liveOrder.items || []);
+        if (bomResult.warnings.length > 0) {
+          sseBus.broadcast('stock:updated', { warnings: bomResult.warnings });
+        }
+      }
+
       const updatedLive = serverStore.updateOrder(params.id, {
         status: status as any,
         paymentStatus: status === 'cancelled' ? 'refunded' : undefined,
@@ -67,17 +77,54 @@ export async function PATCH(
         courierName: courierId ? 'Budi (Motorbike #1)' : undefined
       });
 
-      // 2. Also try update in Prisma
+      // Credit reward points (Rp 1.000 = 1 point) upon delivery completion
+      if (status === 'delivered') {
+        const amount = Number(liveOrder.totalAmount || 0);
+        serverStore.creditOrderReward(liveOrder.orderNumber, liveOrder.user?.fullName || 'Customer', amount);
+      }
+
+      // 2. Also try update in Prisma with atomic transaction for reward points
       try {
-        await prisma.order.update({
-          where: { id: params.id },
-          data: {
-            status: status as any,
-            ...(estimatedDeliveryTime && { estimatedDeliveryTime }),
-            ...(courierId && { courierId })
+        if (status === 'delivered') {
+          const dbOrder = await prisma.order.findUnique({ where: { id: params.id } });
+          if (dbOrder) {
+            const points = calculateRewardPoints(Number(dbOrder.totalAmount));
+            await prisma.$transaction([
+              prisma.order.update({
+                where: { id: params.id },
+                data: {
+                  status: 'delivered',
+                  estimatedDeliveryTime: 'Delivered',
+                  ...(courierId && { courierId })
+                }
+              }),
+              prisma.user.update({
+                where: { id: dbOrder.userId },
+                data: { rewardPoints: { increment: points } }
+              }),
+              prisma.rewardLog.create({
+                data: {
+                  userId: dbOrder.userId,
+                  pointsDelta: points,
+                  reason: `Penyelesaian Pesanan #${dbOrder.orderNumber} (+$${Number(dbOrder.totalAmount).toFixed(2)} GMV)`
+                }
+              })
+            ]);
           }
-        });
+        } else {
+          await prisma.order.update({
+            where: { id: params.id },
+            data: {
+              status: status as any,
+              ...(estimatedDeliveryTime && { estimatedDeliveryTime }),
+              ...(courierId && { courierId })
+            }
+          });
+        }
       } catch (e) {}
+
+      // Broadcast real-time status update to KDS, Courier, and Customer
+      sseBus.broadcast('order:status_updated', updatedLive);
 
       return NextResponse.json({
         success: true,
@@ -96,6 +143,34 @@ export async function PATCH(
         return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
       }
 
+      if (status === 'delivered') {
+        const points = calculateRewardPoints(Number(existingOrder.totalAmount));
+        const [updated] = await prisma.$transaction([
+          prisma.order.update({
+            where: { id: params.id },
+            data: {
+              status: 'delivered',
+              estimatedDeliveryTime: 'Delivered',
+              ...(courierId && { courierId })
+            }
+          }),
+          prisma.user.update({
+            where: { id: existingOrder.userId },
+            data: { rewardPoints: { increment: points } }
+          }),
+          prisma.rewardLog.create({
+            data: {
+              userId: existingOrder.userId,
+              pointsDelta: points,
+              reason: `Penyelesaian Pesanan #${existingOrder.orderNumber} (+$${Number(existingOrder.totalAmount).toFixed(2)} GMV)`
+            }
+          })
+        ]);
+
+        sseBus.broadcast('order:status_updated', updated);
+        return NextResponse.json({ success: true, source: 'mysql', data: updated });
+      }
+
       const updated = await prisma.order.update({
         where: { id: params.id },
         data: {
@@ -105,6 +180,7 @@ export async function PATCH(
         }
       });
 
+      sseBus.broadcast('order:status_updated', updated);
       return NextResponse.json({ success: true, source: 'mysql', data: updated });
     } catch (e: any) {
       return NextResponse.json({ success: false, error: e.message }, { status: 500 });

@@ -18,8 +18,13 @@ import {
   ChevronRight,
   ExternalLink,
   ShieldCheck,
-  AlertCircle
+  AlertCircle,
+  Wifi,
+  WifiOff,
+  Check
 } from 'lucide-react';
+import { LogoutButton } from '@/components/LogoutButton';
+import { useRealtimeOrders } from '@/hooks/useRealtimeOrders';
 import { OrderStatus, formatCurrency } from '@juice/shared';
 
 const DeliveryProofModal = dynamic(() => import('./DeliveryProofModal'), { ssr: false });
@@ -51,35 +56,44 @@ interface CourierOrder {
 type FilterTab = 'all' | 'active' | 'ready' | 'completed';
 
 export default function CourierDispatchPortal() {
-  const [orders, setOrders] = useState<CourierOrder[]>([]);
-  const [initialLoading, setInitialLoading] = useState(true);
+  const { orders, setOrders, isConnected, refetch: fetchOrders } = useRealtimeOrders();
+  const [initialLoading, setInitialLoading] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<FilterTab>('all');
   const [proofModalOrder, setProofModalOrder] = useState<CourierOrder | null>(null);
   const [proofSubmitted, setProofSubmitted] = useState(false);
+  const [isGpsBroadcasting, setIsGpsBroadcasting] = useState(true);
+  const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
+  const [isBatchClaiming, setIsBatchClaiming] = useState(false);
 
-  // Fetch orders from API with active loading state
-  const fetchOrders = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/orders');
-      const data = await res.json();
-      if (data.success && Array.isArray(data.data)) {
-        setOrders(data.data);
-      }
-    } catch (e) {
-      console.warn('Operating in offline simulation mode');
-    } finally {
-      setLoading(false);
-      setInitialLoading(false);
-    }
-  }, []);
-
+  // Live GPS telemetry broadcaster to customer map
   useEffect(() => {
-    fetchOrders();
-    const interval = setInterval(fetchOrders, 3000);
+    if (!isGpsBroadcasting) return;
+
+    const sendTelemetry = async () => {
+      try {
+        await fetch('/api/courier/location', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            orderId: 'ord_8821',
+            courierId: 'usr_courier_alex',
+            courierName: 'Alex Rivera',
+            lat: 34.0736 + (Math.random() - 0.5) * 0.002,
+            lng: -118.4004 + (Math.random() - 0.5) * 0.002,
+            speedKmh: Math.floor(18 + Math.random() * 6),
+            headingDeg: 90,
+            etaMinutes: Math.floor(8 + Math.random() * 5),
+            distanceMiles: 0.8
+          })
+        });
+      } catch {}
+    };
+
+    sendTelemetry();
+    const interval = setInterval(sendTelemetry, 5000);
     return () => clearInterval(interval);
-  }, [fetchOrders]);
+  }, [isGpsBroadcasting]);
 
   // Claim order
   const handleClaimOrder = async (orderId: string) => {
@@ -103,6 +117,48 @@ export default function CourierDispatchPortal() {
       fetchOrders();
     } catch (e) {
       console.warn('Claimed order locally');
+    }
+  };
+
+  // Toggle order checkbox selection for multi-drop batch claim
+  const toggleSelectOrder = (orderId: string) => {
+    setSelectedOrderIds((prev) =>
+      prev.includes(orderId) ? prev.filter((id) => id !== orderId) : [...prev, orderId]
+    );
+  };
+
+  // Claim multiple orders for multi-drop delivery trip
+  const handleBatchClaimOrders = async () => {
+    if (selectedOrderIds.length === 0) return;
+    setIsBatchClaiming(true);
+
+    // Optimistic UI update
+    setOrders((prev) =>
+      prev.map((o) =>
+        selectedOrderIds.includes(o.id)
+          ? { ...o, status: 'out_for_delivery', estimatedDeliveryTime: '15-25 min' }
+          : o
+      )
+    );
+
+    try {
+      await fetch('/api/orders/batch', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'batch_claim',
+          orderIds: selectedOrderIds,
+          courierId: 'usr_courier_alex',
+          courierName: 'Alex Rivera (Eco Bike #04)'
+        })
+      });
+      fetchOrders();
+      setSelectedOrderIds([]);
+      setActiveTab('active');
+    } catch (e) {
+      console.warn('Batch claim error:', e);
+    } finally {
+      setIsBatchClaiming(false);
     }
   };
 
@@ -157,6 +213,13 @@ export default function CourierDispatchPortal() {
     [completedOrders, activeDeliveries]
   );
 
+  // Total delivery fees of selected ready orders for multi-drop batch claim
+  const selectedDeliveryFees = useMemo(() => {
+    return readyOrders
+      .filter((o) => selectedOrderIds.includes(o.id))
+      .reduce((sum, o) => sum + Number(o.deliveryFee || 10000), 0);
+  }, [readyOrders, selectedOrderIds]);
+
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
       {/* Top Header Card */}
@@ -183,9 +246,32 @@ export default function CourierDispatchPortal() {
         {/* Live sync & quick refresh pill */}
         <div className="flex items-center gap-2 self-start sm:self-auto">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FAF5] border border-[#EAEDFF]">
-            <span className="w-2 h-2 rounded-full bg-[#5EAA2B] animate-ping" />
-            <span className="text-[11px] font-bold text-[#306C00]">Live GPS Sync (3s)</span>
+            {isConnected ? (
+              <>
+                <span className="w-2 h-2 rounded-full bg-[#5EAA2B] animate-ping" />
+                <Wifi size={13} className="text-[#306C00]" />
+                <span className="text-[11px] font-bold text-[#306C00]">Live SSE Dispatch</span>
+              </>
+            ) : (
+              <>
+                <WifiOff size={13} className="text-amber-600" />
+                <span className="text-[11px] font-bold text-amber-600">Reconnecting</span>
+              </>
+            )}
           </div>
+
+          {/* GPS Broadcast Switcher */}
+          <button
+            onClick={() => setIsGpsBroadcasting(!isGpsBroadcasting)}
+            className={`px-3 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 transition-all ${
+              isGpsBroadcasting
+                ? 'bg-[#E1F2D7] text-[#306C00] border-[#306C00]/30'
+                : 'bg-slate-100 text-slate-500 border-slate-200'
+            }`}
+          >
+            <Navigation size={12} className={isGpsBroadcasting ? 'text-[#306C00] animate-pulse' : 'text-slate-400'} />
+            <span>GPS: {isGpsBroadcasting ? 'ON' : 'OFF'}</span>
+          </button>
           <button
             onClick={fetchOrders}
             disabled={loading}
@@ -194,6 +280,7 @@ export default function CourierDispatchPortal() {
           >
             <RefreshCw size={15} className={loading ? 'animate-spin text-[#5EAA2B]' : ''} />
           </button>
+          <LogoutButton variant="icon" />
         </div>
       </div>
 
@@ -391,18 +478,98 @@ export default function CourierDispatchPortal() {
               </div>
             ) : (
               <div className="space-y-4">
-                {activeDeliveries.map((ord) => (
+                {/* Multi-Drop Route Manifest Banner */}
+                {activeDeliveries.length > 1 && (
+                  <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-[#131B2E] via-[#1E293B] to-[#0F172A] text-white border border-slate-700 shadow-xl space-y-3.5 animate-in fade-in">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-slate-700/80">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow-md shrink-0">
+                          <Layers size={20} />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-extrabold text-sm sm:text-base text-white">Multi-Drop Route Manifest</span>
+                            <span className="bg-amber-500/20 text-amber-300 font-extrabold text-[10px] px-2.5 py-0.5 rounded-full border border-amber-500/30 uppercase">
+                              {activeDeliveries.length} Waypoints
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-400 mt-0.5">
+                            Rute pengantaran gabungan tersusun berurutan untuk efisiensi perjalanan
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-xs font-bold text-slate-300">
+                        <div>
+                          <span className="text-[10px] text-slate-400 block font-normal">Muatan Carrier</span>
+                          <span className="text-white font-extrabold">
+                            {activeDeliveries.reduce((sum, o) => sum + (o.items?.length || 0), 0)} Paket
+                          </span>
+                        </div>
+                        <div className="border-l border-slate-700 pl-4">
+                          <span className="text-[10px] text-slate-400 block font-normal">Total Ongkir Trip</span>
+                          <span className="text-[#A6F870] font-black">
+                            {formatCurrency(activeDeliveries.reduce((sum, o) => sum + Number(o.deliveryFee || 10000), 0))}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sequential Stops Bar */}
+                    <div className="flex items-center gap-2 overflow-x-auto py-1">
+                      {activeDeliveries.map((ord, idx) => (
+                        <div
+                          key={ord.id}
+                          className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition-all ${
+                            idx === 0
+                              ? 'bg-emerald-950/80 text-emerald-300 border-emerald-500/50 shadow-sm'
+                              : 'bg-slate-800/60 text-slate-400 border-slate-700/80'
+                          }`}
+                        >
+                          <span
+                            className={`w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center ${
+                              idx === 0 ? 'bg-emerald-500 text-slate-950' : 'bg-slate-700 text-slate-300'
+                            }`}
+                          >
+                            {idx + 1}
+                          </span>
+                          <span>#{ord.orderNumber}</span>
+                          <span className="text-[10px] opacity-70">
+                            {idx === 0 ? '• Target Stop 1 (Antar Sekarang)' : '• Stop Berikutnya'}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {activeDeliveries.map((ord, idx) => (
                   <div
                     key={ord.id}
-                    className="bg-white rounded-3xl p-5 sm:p-6 border-2 border-[#5EAA2B] shadow-botanical-md space-y-4"
+                    className={`bg-white rounded-3xl p-5 sm:p-6 border-2 shadow-botanical-md space-y-4 transition-all ${
+                      idx === 0
+                        ? 'border-[#5EAA2B] ring-2 ring-[#5EAA2B]/10'
+                        : 'border-slate-300 opacity-95'
+                    }`}
                   >
                     {/* Card Header */}
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pb-3 border-b border-[#EAEDFF]">
                       <div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-xl font-black text-[#131B2E]">
                             {ord.orderNumber}
                           </span>
+                          {activeDeliveries.length > 1 && (
+                            <span
+                              className={`text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase border ${
+                                idx === 0
+                                  ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                  : 'bg-slate-100 text-slate-700 border-slate-200'
+                              }`}
+                            >
+                              Stop #{idx + 1} dari {activeDeliveries.length} {idx === 0 ? '(Target Aktif)' : '(Antrean)'}
+                            </span>
+                          )}
                           <span className="bg-[#E1F2D7] text-[#306C00] font-extrabold text-[10px] px-2.5 py-0.5 rounded-full uppercase">
                             Out for Delivery
                           </span>
@@ -417,7 +584,7 @@ export default function CourierDispatchPortal() {
                           {formatCurrency(Number(ord.totalAmount))}
                         </span>
                         <span className="block text-[11px] text-[#64748B]">
-                          Ongkir ${Number(ord.deliveryFee || 2.5).toFixed(2)} disertakan
+                          Ongkir {formatCurrency(Number(ord.deliveryFee || 10000))} disertakan
                         </span>
                       </div>
                     </div>
@@ -451,7 +618,7 @@ export default function CourierDispatchPortal() {
                         <span>Isi Carrier Paket ({ord.items.length} item):</span>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        {ord.items.map((item) => (
+                        {(ord.items || []).map((item: any) => (
                           <span
                             key={item.id}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F8FAF5] border border-[#EAEDFF] text-xs font-bold text-[#131B2E]"
@@ -509,18 +676,84 @@ export default function CourierDispatchPortal() {
 
         {/* SECTION 2: AVAILABLE READY FOR DISPATCH ORDERS */}
         {(activeTab === 'all' || activeTab === 'ready') && (
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
                 <h2 className="text-lg font-black text-[#131B2E]">
                   Available for Pickup at Kitchen ({readyOrders.length})
                 </h2>
               </div>
-              <span className="text-xs text-[#64748B] font-medium hidden sm:inline">
-                Pesanan yang telah selesai diracik oleh Barista KDS
-              </span>
+              <div className="flex items-center gap-3">
+                <span className="text-xs text-[#64748B] font-medium hidden sm:inline">
+                  Pesanan selesai diracik KDS • Mendukung Multi-Drop Trip
+                </span>
+                {readyOrders.length > 1 && (
+                  <button
+                    onClick={() =>
+                      setSelectedOrderIds(
+                        selectedOrderIds.length === readyOrders.length
+                          ? []
+                          : readyOrders.map((o) => o.id)
+                      )
+                    }
+                    className="text-xs font-bold text-[#306C00] hover:underline"
+                  >
+                    {selectedOrderIds.length === readyOrders.length
+                      ? 'Batal Pilih Semua'
+                      : 'Pilih Semua Multi-Drop'}
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* Multi-Drop Batch Claim Floating Action Bar */}
+            {selectedOrderIds.length > 0 && (
+              <div className="p-4 sm:p-5 rounded-3xl bg-[#0B1120] text-white border border-amber-500/40 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-500 text-slate-950 flex items-center justify-center font-black shadow-lg shrink-0">
+                    <Layers size={22} />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-extrabold text-sm sm:text-base text-white">
+                        Multi-Drop Trip Builder
+                      </span>
+                      <span className="bg-amber-500/20 text-amber-300 font-black text-[10px] px-2.5 py-0.5 rounded-full border border-amber-500/30 uppercase">
+                        {selectedOrderIds.length} Pesanan Dipilih
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      Total Akumulasi Ongkir Trip:{' '}
+                      <span className="text-[#A6F870] font-black text-sm">
+                        {formatCurrency(selectedDeliveryFees)}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 self-end sm:self-auto">
+                  <button
+                    onClick={() => setSelectedOrderIds([])}
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    onClick={handleBatchClaimOrders}
+                    disabled={isBatchClaiming}
+                    className="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <Bike size={16} />
+                    <span>
+                      {isBatchClaiming
+                        ? 'Memproses Rute...'
+                        : `Ambil ${selectedOrderIds.length} Pesanan Sekaligus`}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            )}
 
             {readyOrders.length === 0 ? (
               <div className="bg-white rounded-3xl p-8 text-center border border-[#EAEDFF] shadow-sm space-y-3">
@@ -536,53 +769,86 @@ export default function CourierDispatchPortal() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {readyOrders.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="bg-white rounded-3xl p-5 border border-[#EAEDFF] shadow-botanical-sm space-y-4 hover:border-[#5EAA2B]/50 transition-all flex flex-col justify-between"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <span className="text-base font-extrabold text-[#131B2E]">
-                            {ord.orderNumber}
-                          </span>
-                          <span className="block text-xs text-[#64748B] mt-0.5">
-                            {ord.items.length} botol dikemas rapi dalam carrier bag
-                          </span>
+                {readyOrders.map((ord) => {
+                  const isSelected = selectedOrderIds.includes(ord.id);
+                  return (
+                    <div
+                      key={ord.id}
+                      className={`bg-white rounded-3xl p-5 border-2 shadow-botanical-sm space-y-4 transition-all flex flex-col justify-between ${
+                        isSelected
+                          ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/10'
+                          : 'border-[#EAEDFF] hover:border-[#5EAA2B]/50'
+                      }`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex justify-between items-start gap-2">
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className="text-base font-extrabold text-[#131B2E]">
+                                {ord.orderNumber}
+                              </span>
+                              <span className="bg-[#E1F2D7] text-[#306C00] font-extrabold text-[10px] px-2 py-0.5 rounded-full uppercase">
+                                Siap Kirim
+                              </span>
+                            </div>
+                            <span className="block text-xs text-[#64748B] mt-0.5">
+                              {ord.items.length} botol dikemas rapi dalam carrier bag
+                            </span>
+                          </div>
+
+                          <div className="flex flex-col items-end gap-1">
+                            <span className="font-extrabold text-sm text-[#306C00] bg-[#E1F2D7] px-2.5 py-1 rounded-xl">
+                              {formatCurrency(Number(ord.totalAmount))}
+                            </span>
+                            <span className="text-[10px] font-bold text-[#64748B]">
+                              Ongkir {formatCurrency(Number(ord.deliveryFee || 10000))}
+                            </span>
+                          </div>
                         </div>
-                        <span className="font-extrabold text-sm text-[#306C00] bg-[#E1F2D7] px-2.5 py-1 rounded-xl">
-                          {formatCurrency(Number(ord.totalAmount))}
-                        </span>
+
+                        {/* Destination Preview */}
+                        <div className="text-xs space-y-1 bg-[#F8FAF5] p-3 rounded-2xl border border-[#EAEDFF]">
+                          <div className="font-bold text-[#131B2E] flex items-center gap-1.5">
+                            <MapPin size={13} className="text-[#5EAA2B]" />
+                            <span>Tujuan Pengantaran:</span>
+                          </div>
+                          <div className="text-slate-600 line-clamp-2 leading-relaxed font-medium">
+                            {ord.deliveryAddress}
+                          </div>
+                        </div>
+
+                        {/* Items Summary */}
+                        <div className="text-[11px] text-[#64748B]">
+                          <span className="font-semibold text-slate-700">Menu: </span>
+                          {(ord.items || []).map((i: any) => `${i.quantity}x ${i.product?.name || 'Juice'}`).join(', ')}
+                        </div>
                       </div>
 
-                      {/* Destination Preview */}
-                      <div className="text-xs space-y-1 bg-[#F8FAF5] p-3 rounded-2xl border border-[#EAEDFF]">
-                        <div className="font-bold text-[#131B2E] flex items-center gap-1.5">
-                          <MapPin size={13} className="text-[#5EAA2B]" />
-                          <span>Tujuan Pengantaran:</span>
-                        </div>
-                        <div className="text-slate-600 line-clamp-2 leading-relaxed font-medium">
-                          {ord.deliveryAddress}
-                        </div>
-                      </div>
+                      {/* Card Actions: Multi-drop Select or Direct Single Claim */}
+                      <div className="pt-2 border-t border-[#EAEDFF] flex items-center gap-2">
+                        <button
+                          onClick={() => toggleSelectOrder(ord.id)}
+                          className={`min-h-[44px] px-3.5 rounded-2xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                            isSelected
+                              ? 'bg-amber-500 text-slate-950 border-amber-500 font-black shadow-sm'
+                              : 'bg-[#F8FAF5] hover:bg-slate-100 text-slate-700 border-[#EAEDFF]'
+                          }`}
+                        >
+                          <Check size={15} className={isSelected ? 'stroke-[3]' : 'opacity-30'} />
+                          <span>{isSelected ? 'Dipilih' : 'Pilih Multi-Drop'}</span>
+                        </button>
 
-                      {/* Items Summary */}
-                      <div className="text-[11px] text-[#64748B]">
-                        <span className="font-semibold text-slate-700">Menu: </span>
-                        {ord.items.map((i) => `${i.quantity}x ${i.product?.name || 'Juice'}`).join(', ')}
+                        <button
+                          onClick={() => handleClaimOrder(ord.id)}
+                          className="flex-1 min-h-[44px] py-2.5 px-3 rounded-2xl bg-[#306C00] hover:bg-[#163800] text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
+                        >
+                          <Bike size={15} />
+                          <span>Ambil Satuan</span>
+                        </button>
                       </div>
                     </div>
-
-                    <button
-                      onClick={() => handleClaimOrder(ord.id)}
-                      className="w-full min-h-[44px] py-2.5 rounded-2xl bg-[#306C00] hover:bg-[#163800] text-white font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer"
-                    >
-                      <Bike size={15} />
-                      <span>Ambil Antaran & Mulai Rute (Claim)</span>
-                    </button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

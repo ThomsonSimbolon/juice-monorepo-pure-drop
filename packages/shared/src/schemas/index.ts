@@ -46,6 +46,12 @@ export const claimOrderSchema = z.object({
   courierId: z.string().min(1, 'Courier ID is required')
 });
 
+export const claimBatchOrdersSchema = z.object({
+  orderIds: z.array(z.string()).min(1, 'At least one order ID is required'),
+  courierId: z.string().min(1, 'Courier ID is required'),
+  courierName: z.string().optional()
+});
+
 export const cancelOrderSchema = z.object({
   reason: z.string().optional(),
   adminOverride: z.boolean().optional().default(false)
@@ -76,6 +82,7 @@ export const productSchema = z.object({
 export type CreateOrderInput = z.infer<typeof createOrderSchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;
 export type ClaimOrderInput = z.infer<typeof claimOrderSchema>;
+export type ClaimBatchOrdersInput = z.infer<typeof claimBatchOrdersSchema>;
 export type ProductInput = z.infer<typeof productSchema>;
 export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
 export type ToggleStockInput = z.infer<typeof toggleStockSchema>;

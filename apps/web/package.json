@@ -13,7 +13,9 @@
     "@juice/db": "workspace:*",
     "@juice/shared": "workspace:*",
     "@juice/store": "workspace:*",
+    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
+    "jose": "^6.2.12",
     "lucide-react": "^0.428.0",
     "next": "^14.2.5",
     "react": "18.2.0",
@@ -23,6 +25,7 @@
     "zustand": "^4.5.5"
   },
   "devDependencies": {
+    "@types/bcryptjs": "^3.0.0",
     "@types/node": "^20.14.14",
     "@types/react": "18.2.79",
     "@types/react-dom": "18.2.25",

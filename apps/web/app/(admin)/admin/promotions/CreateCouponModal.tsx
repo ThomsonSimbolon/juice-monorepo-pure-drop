@@ -74,7 +74,7 @@ export default function CreateCouponModal({
                 className="w-full h-10 px-3 rounded-xl bg-[#F8FAF5] border border-[#E2E8DC] font-semibold text-slate-900 focus:outline-none"
               >
                 <option value="percentage">Persentase (%)</option>
-                <option value="fixed">Nominal Tetap ($)</option>
+                <option value="fixed">Nominal Tetap (Rp)</option>
               </select>
             </div>
             <div>
@@ -90,7 +90,7 @@ export default function CreateCouponModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="font-bold text-slate-700 block mb-1">Min. Belanja ($):</label>
+              <label className="font-bold text-slate-700 block mb-1">Min. Belanja (Rp):</label>
               <input
                 type="number"
                 value={minSpend}
